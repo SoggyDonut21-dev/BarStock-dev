@@ -121,6 +121,12 @@ button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-
 #cfm{position:fixed;inset:0;background:#000c;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px}.cf{width:100%;max-width:380px;text-align:center}.cf h2{justify-content:center;margin-top:0}.cf p{margin-bottom:6px}
 #upd{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:25}#upd p{font-size:14px}
 .btn.dng{background:linear-gradient(#d9694f,#a3392a 50%,#6e2217);color:#fff3ec;border-color:#4a150e;box-shadow:inset 0 1px 0 #fff5,0 2px 0 #2a0b06}.tag.cls{background:#2a2410;color:#f0cd7a;border-color:var(--gold);font-weight:700}
+.qrow{display:flex;align-items:center;gap:12px;margin-top:12px}.step{display:inline-flex;align-items:center;border:1px solid var(--brass);border-radius:4px;overflow:hidden;background:#0a1316}.step button{background:#0a1316;color:var(--gold);border:0;width:42px;height:38px;font-size:22px;cursor:pointer}.step b{min-width:40px;text-align:center;color:#f3e8c9;font-size:17px}
+.fill{display:flex;align-items:center;gap:10px;margin-top:10px}.tube{flex:1;height:14px;border:1px solid var(--brass);border-radius:7px;background:#050a0c;box-shadow:inset 0 2px 4px #000;overflow:hidden;position:relative}.tube i{display:block;height:100%;background:linear-gradient(#ffd98a,#d4a037 50%,#8f6a1e);box-shadow:0 0 8px #d4a03788}.tube::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24%,#000a 24% 25%)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{background:#0a1316;color:var(--mut);border:1px solid #3b4d52;border-radius:14px;padding:6px 11px;font:600 12px var(--cond);letter-spacing:.04em;cursor:pointer}.chips button.on{background:#2a2410;color:#f0cd7a;border-color:var(--gold)}.chips.mk{align-items:center}.chips.mk input{width:84px;padding:6px 8px}
+.mrow{display:grid;grid-template-columns:1fr 88px auto;gap:6px 8px;align-items:center;padding:9px 0;border-bottom:1px solid #2b3a3f}.mrow .m.small{grid-column:1/-1;color:var(--mut)}.mrow.skip{grid-template-columns:1fr auto;opacity:.65}.mrow input{padding:7px 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.pills button{background:#0a1316;color:var(--mut);border:1px solid var(--brass);border-radius:20px;padding:8px 14px;font:700 12px var(--cond);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}.pills button.on{background:linear-gradient(#f2d17f,#c39333 48%,#8f6a1e);color:#1a1405}
+#undo{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:26;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px}#undo span{font-size:14px}
 @media(prefers-reduced-motion:reduce){.sw i{transition:none}.fbs.busy::before{animation:none}}
 </style></head><body>
 <header><i class="deco l"></i><i class="deco r"></i><div class="plate"><i></i><h1>BARSTOCK</h1><i></i></div><small id="sub"></small></header>
@@ -137,6 +143,9 @@ button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-
 <div id="toast" role="status"></div>
 <script>
 'use strict';
+/* ===== Gemini config: model IDs live here (bring-your-own-key; key stored only in localStorage). ===== */
+const GEMINI={BASE:'https://generativelanguage.googleapis.com/v1beta/models/',LITE:'gemini-3.5-flash-lite' /* extraction, vision, structured JSON */,FLASH:'gemini-3.8-flash' /* reasoning, recommendations */,KEY:'barstock_gkey'};
+const OZ=29.5735; /* mL per fluid ounce */
 const srt=a=>[...a].sort((x,y)=>(x==='Other')-(y==='Other')||x.localeCompare(y)),SPIRITS=['Whiskey','Vodka','Gin','Rum','Brandy','Tequila/Mezcal','Liqueurs','Bitters'],SHOWSTY=['Beer','Cider','Spirit','Wine'];
 const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Dirty Soda','Wine','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Dirty Soda','Wine','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Dirty Soda','Cider','Cocktail','Wine','Other']),RC=srt(['Classic','Sour','Highball','Tiki','Dirty Soda','Wine','Other']),NUM='step="any" inputmode="decimal"';
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -168,7 +177,7 @@ function save(q){try{localStorage.setItem(KEY,JSON.stringify(db));if(!q){LU=Date
 function commit(){save();render()}
 function hist(i,action){db.hist.unshift({t:Date.now(),item:i.name,action,cost:i.cost,cat:i.cat,abv:i.abv,ibu:i.ibu,style:i.style,size:i.size})}
 function seed(){
- db={stock:[],recipes:[],log:[],hist:[]};
+ db={stock:[],recipes:[],log:[],hist:[],upcMap:{}};
  const S=(name,brand,cat,abv,size,cost,inStock=true,x={})=>({id:uid(),name,brand,cat,abv,ibu:'',style:'',size,cost,inStock,photo:'',...x});
  [S('Bourbon','Buffalo Trace','Spirit',45,'750ml',27.99),S('Gin','Beefeater London Dry','Spirit',44,'750ml',22.99),
   S('Sweet Vermouth','Cocchi di Torino','Liqueur',16,'750ml',19.99),S('Campari','Campari','Liqueur',24,'750ml',29.99),
@@ -189,16 +198,16 @@ function seed(){
 try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.stock){seed();save(true)}
 const fixU=()=>db.recipes.forEach(r=>(r.ing||[]).forEach(g=>{if(g.u==='ml')g.u='mL'}));
-['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);fixU();
+['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);db.upcMap=db.upcMap||{};fixU();
 
 /* ---------- calculations ---------- */
 const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const has=(a,b)=>!!b&&new RegExp('\\b'+rx(b)+'\\b').test(a);
 const find=(n,only)=>{n=norm(n);return n&&db.stock.find(i=>(!only||i.inStock)&&(has(norm(i.name),n)||has(n,norm(i.name))||has(norm(i.brand+' '+i.name),n)||(i.style&&has(norm(i.style),n))))};
-const oz=(a,u)=>u==='mL'?a/29.57:u==='dash'?a*.03:a;
-const sz=s=>{const m=/([\d.]+)\s*(ml|cl|l|oz)\b/i.exec(s||'');if(!m)return null;const v=+m[1],u=m[2].toLowerCase();return u==='oz'?v:v*(u==='ml'?1:u==='cl'?10:1000)/29.57};
+const oz=(a,u)=>u==='mL'?a/OZ:u==='dash'?a*.03:a;
+const sz=s=>{const m=/([\d.]+)\s*(ml|cl|l|oz)\b/i.exec(s||'');if(!m)return null;const v=+m[1],u=m[2].toLowerCase();return u==='oz'?v:v*(u==='ml'?1:u==='cl'?10:1000)/OZ};
 const pc=s=>{const m=/(\d+)\s*(?:pcs?|pieces?|count|ct|slices?)\b/i.exec(s||'');return m?+m[1]:null};
-function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.a);if(a==null)continue;const it=find(g.n,true)||find(g.n),p=it?num(it.cost):null;
+function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.a);if(a==null)continue;const it=find(g.n,true)||find(g.n),p=it&&ppOf(it)>0?unitCost(it):null;
  if(g.u==='slice'||g.u==='piece'){const n=it&&pc(it.size);if(n&&p!=null){c+=p/n*a;any=true}continue}
  const o=oz(a,g.u);t+=o;if(it){const z=sz(it.size);if(z&&p!=null){c+=p/z*o;any=true}al+=o*(num(it.abv)||0)/100}}return{cost:any?c:null,abv:t?al/(t*1.25)*100:null}}
 const cost=r=>num(r.cost)!=null?+r.cost:calc(r.ing).cost,abv=r=>num(r.abv)!=null?+r.abv:calc(r.ing).abv;
@@ -219,7 +228,8 @@ const formBtns=fn=>`<div class="row"><button class="btn" onclick="${fn}()">Save<
 
 /* ---------- STOCK ---------- */
 const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top">${thumb(i.photo,esc(i.cat[0]))}<div class="mid"><h3>${esc(i.name)}</h3><p class="mut">${esc(i.brand)}</p><span class="tag">${esc(i.cat)}${i.style?` · ${esc(i.style)}`:''}</span>${!i.style&&STY_ST.includes(i.cat)?`<button class="tag addsty" onclick="stockForm('${i.id}')">+ Add style</button>`:''}</div></div>
-<div class="rowg">${gauge(num(i.abv),60,'ABV')}${i.cat==='Beer'?gauge(num(i.ibu),120,'IBU'):''}<div class="m cs"><b>${money(i.cost)}</b><br><span class="mut">${esc(i.size)}</span></div></div>
+<div class="rowg">${gauge(num(i.abv),60,'ABV')}${i.cat==='Beer'?gauge(num(i.ibu),120,'IBU'):''}<div class="m cs"><b>${money(ppOf(i))}</b><br><span class="mut">${esc(i.size)}</span><br><span class="mut">Value ${money(itemValue(i))}</span></div></div>
+${qtyFill(i)}
 <div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(i.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rate('${i.id}',${n})">★</button>`).join('')}</div>
 <div class="acts"><button class="sw ${i.inStock?'on':''}" role="switch" aria-checked="${i.inStock}" aria-label="In stock" onclick="toggle('${i.id}')"><i></i></button><span class="sl">${i.inStock?'In Stock':'Out of Stock'}</span><span class="sp"></span><button class="btn s" onclick="stockForm('${i.id}')">Edit</button><button class="btn s g2" onclick="delStock('${i.id}')">Delete</button></div>
 <div class="acts rd">${i.inStock?'':`<button class="btn s" onclick="restock('${i.id}')">Restock</button>`}<button class="btn s g2" onclick="dupStock('${i.id}')">Duplicate</button></div></article>`;
@@ -230,7 +240,7 @@ function stylesSheet(){SG={};db.stock.filter(i=>i.inStock&&STY_ST.includes(i.cat
  const h=L.length?[...STY_ST].sort().map(c=>{const g=L.filter(([k,v])=>v.cat===c);return g.length?`<h3 class="gh">${c}</h3>${g.map(([k,v])=>`<button class="row2" data-k="${esc(k)}" onclick="styItems(this.dataset.k)"><span>${esc(v.style)}</span><b class="m">${v.items.length}</b></button>`).join('')}`:''}).join(''):empty('No sub-styles in stock yet. Add a style to your Beer, Spirit, Wine or Liqueur items.');
  openSheet(`<h2>Sub-Styles on hand</h2>${h}<div class="row"><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
 function styItems(k){const g=SG[k];if(!g)return;openSheet(`<h2>${esc(g.style)}</h2><p class="mut small" style="margin:0 0 10px">${g.cat}: ${g.items.length} in stock</p>${g.items.map(i=>`<button class="row2" onclick="stockForm('${i.id}')"><span>${esc(i.name)} <small class="mut">${esc(i.brand)}</small></span><b class="m">${money(i.cost)}</b></button>`).join('')}<div class="row"><button class="btn" onclick="stylesSheet()">Back</button><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
-const stats=()=>{const A=db.stock.filter(i=>i.inStock),v=A.reduce((t,i)=>t+(num(i.cost)||0),0),n=new Set(A.filter(i=>STY_ST.includes(i.cat)&&norm(i.style)).map(i=>i.cat+'|'+norm(i.style))).size;return`<div class="stats"><div class="stat"><span>In Stock</span><b>${A.length}</b></div><button class="stat" onclick="stylesSheet()"><span>Sub-Styles ›</span><b>${n}</b></button></div>`};
+const stats=()=>{const A=db.stock.filter(i=>i.inStock),v=A.reduce((t,i)=>t+itemValue(i),0),n=new Set(A.filter(i=>STY_ST.includes(i.cat)&&norm(i.style)).map(i=>i.cat+'|'+norm(i.style))).size;return`<div class="stats"><div class="stat"><span>In Stock</span><b>${A.length}</b></div><button class="stat" onclick="stylesSheet()"><span>Sub-Styles ›</span><b>${n}</b></button></div>`};
 let HV={n:10,f:'',t:'',open:false};
 const hd=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function histBody(){const L=db.hist.filter(h=>(!HV.f||hd(h.t)>=HV.f)&&(!HV.t||hd(h.t)<=HV.t)),S=L.slice(0,HV.n);
@@ -241,12 +251,13 @@ ${valBar()}<button class="hhd" id="hbt" aria-expanded="${HV.open}" onclick="hTog
 const stLabel=c=>c==='Spirit'?'Spirit type (e.g. Bourbon, Gin)':c==='Liqueur'?'Liqueur style (e.g. Amaro, Triple Sec, Vermouth)':c==='Wine'?'Wine style (e.g. Pinot Noir, Red)':'Beer style (e.g. West Coast IPA)';
 function stChg(){const v=$('#f_cat').value;$('#fsty').hidden=!STY_ST.includes(v);$('#fibu').hidden=v!=='Beer';$('#fsl').textContent=stLabel(v);$('#f_style').setAttribute('list',LISTID[v]||'bl')}
 function stockForm(id,tpl){const i=db.stock.find(x=>x.id===id)||tpl||{cat:'Spirit'};editing=id||null;tmp=i.photo||'';
- openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name,'text','list="dnm" onchange="stFill()"')}${fld('f_brand','Brand / brewery',i.brand,'text','list="dbr"')}<label class="f"><span>Category</span><select id="f_cat" onchange="stChg()">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<label class="f" id="fsty" ${STY_ST.includes(i.cat)?'':'hidden'}><span id="fsl">${stLabel(i.cat)}</span><input id="f_style" list="${LISTID[i.cat]||'bl'}" value="${esc(i.style)}"></label><div id="fibu" ${i.cat==='Beer'?'':'hidden'}>${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size,'text','list="dsz"')}${fld('f_cost','Purchase cost ($)',i.cost,'number',NUM)}${fld('f_upc','Barcode (UPC, optional)',i.upc,'text','inputmode="numeric"')}${photoField()}${formBtns('saveStock')}`)}
+ openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name,'text','list="dnm" onchange="stFill()"')}${fld('f_brand','Brand / brewery',i.brand,'text','list="dbr"')}<label class="f"><span>Category</span><select id="f_cat" onchange="stChg()">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<label class="f" id="fsty" ${STY_ST.includes(i.cat)?'':'hidden'}><span id="fsl">${stLabel(i.cat)}</span><input id="f_style" list="${LISTID[i.cat]||'bl'}" value="${esc(i.style)}"></label><div id="fibu" ${i.cat==='Beer'?'':'hidden'}>${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size,'text','list="dsz"')}${fld('f_qty','Quantity on hand (units)',i.qty??(id?1:(num(i.packSize)||1)),'number','min="0" step="1" inputmode="numeric"')}${fld('f_pk','Units per pack (1 for a single bottle, 6 for a 6-pack)',i.packSize??1,'number','min="1" step="1" inputmode="numeric"')}${fld('f_cost','Pack price paid ($)',i.packPrice??i.cost,'number',NUM)}${fld('f_fill','Fill level of the open bottle (%)',i.fillLevel??100,'number','min="0" max="100" step="1" inputmode="numeric"')}${fld('f_upc','Barcode (UPC, optional)',i.upc,'text','inputmode="numeric"')}${photoField()}${formBtns('saveStock')}`)}
 function saveStock(){const n=$('#f_name').value.trim();if(!n)return toast('Enter an item name');const cat=$('#f_cat').value,b=cat==='Beer';
- const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:STY_ST.includes(cat)?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,upc:$('#f_upc').value.trim(),photo:tmp};
- if(editing)Object.assign(db.stock.find(x=>x.id===editing),d);else{const it={id:uid(),inStock:true,...d};db.stock.push(it);hist(it,'Added')}
+ const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:STY_ST.includes(cat)?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,packPrice:$('#f_cost').value,qty:num($('#f_qty').value)??1,packSize:Math.max(1,num($('#f_pk').value)||1),fillLevel:Math.min(100,Math.max(0,num($('#f_fill').value)??100)),upc:$('#f_upc').value.trim(),photo:tmp};
+ if(d.upc){db.upcMap=db.upcMap||{};db.upcMap[d.upc]={name:d.name,brand:d.brand,cat:d.cat,style:d.style,size:d.size,abv:d.abv,ibu:d.ibu,packSize:d.packSize,cost:d.cost}}
+ if(editing)Object.assign(db.stock.find(x=>x.id===editing),d);else{const it={id:uid(),inStock:d.qty>0,...d};db.stock.push(it);hist(it,'Added')}
  closeSheet();commit()}
-function toggle(id){const i=db.stock.find(x=>x.id===id);i.inStock=!i.inStock;hist(i,i.inStock?'Restocked':'Finished');commit()}
+function toggle(id){const i=db.stock.find(x=>x.id===id);i.inStock=!i.inStock;if(i.inStock){if(qtyOf(i)<1)i.qty=pkOf(i);if(flOf(i)<=0)i.fillLevel=100}hist(i,i.inStock?'Restocked':'Finished');commit()}
 function rate(id,n){const i=db.stock.find(x=>x.id===id);i.rating=i.rating===n?0:n;save();upd()}
 function rateRec(id,n){const r=db.recipes.find(x=>x.id===id);r.rating=r.rating===n?0:n;save();tab==='make'?render():upd()}
 async function delStock(id){const i=db.stock.find(x=>x.id===id);if(!await confirmBarStock('Delete '+i.name+'?','Delete'))return;hist(i,'Removed');db.stock=db.stock.filter(x=>x.id!==id);commit()}
@@ -264,10 +275,8 @@ function recCard(r,miss){const k=SV[r.id]||1;
 ${r.instr?`<p class="small">${esc(r.instr)}</p>`:''}${r.garnish?`<p class="small mut">Garnish: ${esc(r.garnish)}</p>`:''}
 <div class="rate" role="group" aria-label="Your rating (tap the same star again to clear)">${[1,2,3,4,5].map(n=>`<button class="${n<=(r.rating||0)?'on':''}" aria-label="Rate ${n} of 5" onclick="rateRec('${r.id}',${n})">★</button>`).join('')}</div>
 <div class="rowg">${gauge(abv(r),60,'ABV')}<div class="m cs" id="cs-${r.id}">${costTx(r,k)}</div></div>
-${miss?'':badge(r)}${miss?(miss.length?`<p class="need">Need: ${miss.map(g=>esc(g.n)).join(', ')}</p>`:'<p class="okk">All ingredients in stock</p>'):`<div class="acts"><button class="btn s" onclick="recForm('${r.id}')">Edit</button><button class="btn s g2" onclick="delRec('${r.id}')">Delete</button></div>`}</article>`}
-function recList(){const T=F.r.split(',').map(norm).filter(Boolean),L=db.recipes.filter(r=>{const h=norm(r.name+' '+r.ing.map(g=>g.n).join(' ')+' '+(r.tags||[]).join(' '));return T.every(t=>h.includes(t))});let S=sortBy(F.rf==='only'?L.filter(r=>r.favorite):L,F.rs,r=>norm(r.name),cost,ratOf);if(F.rf==='first')S=[...S.filter(r=>r.favorite),...S.filter(r=>!r.favorite)];const own=new Set(db.recipes.map(r=>norm(r.name))),mine=F.rm==='cat'?[]:S,C=F.rm==='my'||F.rf==='only'?[]:CLS.map((c,k)=>({c,k})).filter(({c})=>(F.rm==='cat'||!own.has(norm(c.name)))&&T.every(t=>norm(c.name+' '+c.ing.map(g=>g.n.replace(/\//g,' ')).join(' ')).includes(t))).sort((a,b)=>(F.rs.startsWith('Z')?-1:1)*a.c.name.localeCompare(b.c.name)),
- out=[...mine.map(r=>recCard(r)),...C.map(({c,k})=>clsCard(k,c.ing.filter(g=>!have(g.n))))];return out.length?`<div class="grid">${out.join('')}</div>`:empty(F.rm==='cat'?'No classic drinks match that search.':'No recipes match. Try fewer ingredients, add a recipe, or browse the Classic Catalog.')}
-function vRec(){return`<div class="seg" role="group" aria-label="Recipe source">${[['my','My Recipes'],['cat','Classic Catalog'],['all','All Recipes']].map(([v,l])=>`<button class="${F.rm===v?'on':''}" onclick="F.rm='${v}';render()">${l}</button>`).join('')}</div><div class="bar"><input type="search" placeholder="Search by ingredient: gin, lime" value="${esc(F.r)}" oninput="F.r=this.value;upd()"><select aria-label="Sort recipes" onchange="F.rs=this.value;upd()">${sortOpts(F.rs)}</select><select aria-label="Favorites" onchange="F.rf=this.value;upd()">${[['','All Recipes'],['first','Favorites First'],['only','Favorites Only']].map(([v,l])=>`<option value="${v}" ${v===F.rf?'selected':''}>${l}</option>`).join('')}</select><button class="btn" onclick="recForm()">+ Add recipe</button></div><div id="list">${recList()}</div>`}
+${miss?'':badge(r)}${miss?(miss.length?`<p class="need">Need: ${miss.map(g=>esc(g.n)).join(', ')}</p>`:'<p class="okk">All ingredients in stock</p>'+`<div class="acts"><span class="sp"></span><button class="btn s" onclick="madeSheet('${r.id}')">Made this!</button></div>`):`<div class="acts"><button class="btn s" onclick="madeSheet('${r.id}')">Made this!</button><button class="btn s g2" onclick="recForm('${r.id}')">Edit</button><button class="btn s g2" onclick="delRec('${r.id}')">Delete</button></div>`}</article>`}
+function vRec(){return`<div class="pills" role="group" aria-label="Recipe filter">${[['all','All'],['my','My Recipes'],['fav','Favorites'],['cat','Classics'],['can','Can Make Now']].map(([v,l])=>`<button class="${F.rm===v?'on':''}" onclick="F.rm='${v}';render()">${l}</button>`).join('')}</div><div class="bar"><input type="search" placeholder="Search by ingredient: gin, lime" value="${esc(F.r)}" oninput="F.r=this.value;upd()"><select aria-label="Sort recipes" onchange="F.rs=this.value;upd()">${sortOpts(F.rs)}</select><button class="btn g2" onclick="askSheet()">Ask Bartender</button><button class="btn" onclick="recForm()">+ Add recipe</button></div><div id="list">${recList()}</div>`}
 const ingRow=(g={})=>`<div class="ir"><input class="in" list="dl" placeholder="Ingredient" value="${esc(g.n)}"><input class="ia" type="number" ${NUM} placeholder="Amt" value="${esc(g.a)}"><select class="iu">${[['oz','oz'],['mL','mL'],['dash','dash'],['slice','slice'],['piece','piece(s)']].map(([v,l])=>`<option value="${v}" ${v===g.u?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="x" aria-label="Remove" onclick="this.parentNode.remove()">×</button></div>`;
 function recForm(id){const r=db.recipes.find(x=>x.id===id)||{cat:'Classic',ing:[{}]};editing=id||null;tmp=r.photo||'';
  openSheet(`<h2>${id?'Edit':'Add'} recipe</h2>${fld('r_name','Name',r.name)}<label class="f"><span>Category</span><select id="r_cat">${RC.map(c=>`<option ${c===r.cat?'selected':''}>${c}</option>`).join('')}</select></label><div class="f"><span>Ingredients</span><div id="ings">${r.ing.map(ingRow).join('')}</div><button type="button" class="btn s g2" onclick="$('#ings').insertAdjacentHTML('beforeend',ingRow())">+ Ingredient</button></div><label class="f"><span>Instructions</span><textarea id="r_instr" rows="3">${esc(r.instr)}</textarea></label>${fld('r_garnish','Garnish',r.garnish,'text','list="dgn"')}${fld('r_glass','Glassware',r.glass,'text','list="dgl"')}${fld('r_abv','Estimated ABV (%). Blank = auto from stock',r.abv,'number',NUM)}${fld('r_cost','Drink cost ($). Blank = auto from stock prices',r.cost,'number',NUM)}${fld('r_tags','Tags (comma separated)',(r.tags||[]).join(', '))}<label class="chk"><input type="checkbox" id="r_fav" ${r.favorite?'checked':''}> Favorite recipe</label>${photoField()}${formBtns('saveRec')}`)}
@@ -299,16 +308,16 @@ const used=()=>{let n=0;for(let i=0;i<localStorage.length;i++){const k=localStor
 function vExp(){const u=used(),p=Math.min(u/5e6*100,100);return`<h2>Storage</h2><div class="card"><div class="meter ${p>80?'w':''}"><i style="width:${p}%"></i></div><p class="m">${(u/1024).toFixed(0)} KB of about 5,000 KB (${p.toFixed(1)}%)</p><p class="mut small">Approximate. Photos take most of the space.</p></div>
 <h2>Backup</h2><div class="card btns"><button class="btn" onclick="expJSON()">Export full backup (JSON)</button><label class="btn g2">Import backup (JSON)<input type="file" accept="application/json,.json" hidden onchange="imp(this)"></label></div>
 <h2>Spreadsheets</h2><div class="card btns"><button class="btn g2" onclick="expRec()">Export recipes (CSV)</button><button class="btn g2" onclick="expLog()">Export tasting log (CSV)</button><button class="btn g2" onclick="expStock()">Export stock &amp; history (CSV)</button></div>
-${cloudCard()}<h2>Reset</h2><div class="card" style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn s g2" onclick="resetAll()">Reset to sample data</button><button class="btn s dng" onclick="clearAll()">Reset all data to empty</button></div>`}
+${aiCard()}${cloudCard()}<h2>Reset</h2><div class="card" style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn s g2" onclick="resetAll()">Reset to sample data</button><button class="btn s dng" onclick="clearAll()">Reset all data to empty</button></div>`}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
 const r2=v=>v==null?'':(+v).toFixed(2),r1=v=>v==null?'':(+v).toFixed(1);
 const stamp=()=>new Date().toISOString().slice(0,10);
 function expJSON(){dl(`barstock-backup-${stamp()}.json`,JSON.stringify({app:'BarStock',appVersion:VER,exportDate:new Date().toISOString(),data:db},null,1),'application/json');toast('Backup exported')}
-function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.app!=='BarStock'||!d.data)throw 0;if(!await confirmBarStock('Replace all current data with this backup?','Replace'))return;db={stock:d.data.stock||[],recipes:d.data.recipes||[],log:d.data.log||[],hist:d.data.hist||[]};fixU();commit();toast('Backup imported')}catch(e){toast('That file is not a BarStock backup')}el.value=''};r.readAsText(f)}
+function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);if(d.app!=='BarStock'||!d.data)throw 0;if(!await confirmBarStock('Replace all current data with this backup?','Replace'))return;db={stock:d.data.stock||[],recipes:d.data.recipes||[],log:d.data.log||[],hist:d.data.hist||[],upcMap:d.data.upcMap||{}};fixU();commit();toast('Backup imported')}catch(e){toast('That file is not a BarStock backup')}el.value=''};r.readAsText(f)}
 function expRec(){dl(`barstock-recipes-${stamp()}.csv`,csv([['Name','Category','Ingredients','Instructions','Garnish','Glassware','ABV %','Est. Cost $','Tags','Rating'],...db.recipes.map(r=>[r.name,r.cat,r.ing.map(g=>g.a+' '+g.u+' '+g.n).join('; '),r.instr,r.garnish,r.glass,r1(abv(r)),r2(cost(r)),(r.tags||[]).join('; '),r.rating||''])]),'text/csv')}
 function expLog(){dl(`barstock-tasting-log-${stamp()}.csv`,csv([['Date','Name','Type','Brewery/Brand','Beer Style','ABV %','IBU','Price Paid $','Rating','Location/Occasion','Notes'],...db.log.map(e=>[e.date,e.name,e.type,e.brand,e.style,e.abv,e.ibu,e.price,e.rating,e.place,e.notes])]),'text/csv')}
-function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','Item','Brand','Category','Status/Action','ABV %','IBU','Beer Style','Size','Cost $','Rating'],...db.stock.map(i=>['Stock','',i.name,i.brand,i.cat,i.inStock?'In Stock':'Out of Stock',i.abv,i.ibu,i.style,i.size,i.cost,i.rating||'']),...db.hist.map(h=>['History',new Date(h.t).toISOString(),h.item,'',h.cat,h.action,h.abv,h.ibu,h.style,h.size,h.cost,''])]),'text/csv')}
+function expStock(){dl(`barstock-stock-${stamp()}.csv`,csv([['Section','Date','Item','Brand','Category','Status/Action','ABV %','IBU','Beer Style','Size','Cost $','Rating','Qty','Units per Pack','Fill %'],...db.stock.map(i=>['Stock','',i.name,i.brand,i.cat,i.inStock?'In Stock':'Out of Stock',i.abv,i.ibu,i.style,i.size,i.cost,i.rating||'',qtyOf(i),pkOf(i),flOf(i)]),...db.hist.map(h=>['History',new Date(h.t).toISOString(),h.item,'',h.cat,h.action,h.abv,h.ibu,h.style,h.size,h.cost,'','','',''])]),'text/csv')}
 
 /* ---------- optional cloud sync (Firebase, photos stay local) ---------- */
 const FBCFG={apiKey:"AIzaSyBDfdiVZ81vjejnr_IWX5BqsoGqZT-kId8",authDomain:"barstock-sync.firebaseapp.com",projectId:"barstock-sync",storageBucket:"barstock-sync.firebasestorage.app",messagingSenderId:"326329665417",appId:"1:326329665417:web:c9b0545ad068df78690358"};
@@ -326,7 +335,7 @@ const docRef=()=>FB.Fs.doc(FB.fs,'users',SYN.user.uid,'barstock','data');
 function unlisten(){if(SYN.unsub){SYN.unsub();SYN.unsub=null}}
 const noPh=o=>{const c={...o};delete c.photo;return c};
 function applyCloud(d){try{const nd=JSON.parse(d.data),ph={};[...db.stock,...db.recipes].forEach(x=>{if(x.photo)ph[x.id]=x.photo});
- ['stock','recipes','log','hist'].forEach(k=>nd[k]=nd[k]||[]);[...nd.stock,...nd.recipes].forEach(x=>{x.photo=ph[x.id]||''});
+ ['stock','recipes','log','hist'].forEach(k=>nd[k]=nd[k]||[]);nd.upcMap=nd.upcMap||{};[...nd.stock,...nd.recipes].forEach(x=>{x.photo=ph[x.id]||''});
  db=nd;fixU();LU=+d.lastUpdated||0;localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(LUK,LU);render();stat('Synced '+tm(),'ok')}catch(e){stat('Cloud data unreadable','err')}}
 function listen(){unlisten();stat('Syncing…','busy');const uid=SYN.user.uid,prev=localStorage.getItem(UK);let first=true;
  SYN.unsub=FB.Fs.onSnapshot(docRef(),s=>{if(s.metadata.hasPendingWrites)return;const swap=first&&prev&&prev!==uid;first=false;localStorage.setItem(UK,uid);
@@ -361,10 +370,10 @@ function fillDL(){const set=(id,a)=>$('#'+id).innerHTML=uq(a).map(x=>`<option va
  set('dbr',[...db.stock.map(i=>i.brand),...db.log.map(e=>e.brand)]);set('dsz',db.stock.map(i=>i.size));set('dgl',[...GLASS,...db.recipes.map(r=>r.glass)]);set('dgn',db.recipes.map(r=>r.garnish));set('dpl',db.log.map(e=>e.place));set('dnm',[...db.stock.map(i=>i.name),...db.log.map(e=>e.name)])}
 function stFill(){if(editing)return;const m=db.stock.find(x=>norm(x.name)===norm($('#f_name').value));if(!m)return;$('#f_cat').value=m.cat;stChg();
  [['f_brand',m.brand],['f_abv',m.abv],['f_style',m.style],['f_ibu',m.ibu],['f_size',m.size],['f_cost',m.cost],['f_upc',m.upc]].forEach(([id,v])=>{const e=$('#'+id);if(e&&!e.value&&v!=null&&v!=='')e.value=v})}
-function restock(id){const i=db.stock.find(x=>x.id===id);i.inStock=true;hist(i,'Restocked');commit();toast(i.name+' restocked')}
-function dupStock(id){stockForm(null,{...db.stock.find(x=>x.id===id),id:undefined})}
+function restock(id){const i=db.stock.find(x=>x.id===id);i.inStock=true;if(qtyOf(i)<1)i.qty=pkOf(i);i.fillLevel=100;hist(i,'Restocked');commit();toast(i.name+' restocked')}
+function dupStock(id){stockForm(null,{...db.stock.find(x=>x.id===id),id:undefined,qty:undefined,fillLevel:100})}
 function favRec(id){const r=db.recipes.find(x=>x.id===id);r.favorite=!r.favorite;save();tab==='make'?render():upd()}
-const valBar=()=>`<div class="valbar"><span>Total Stock Value</span><b class="m">${money(db.stock.filter(i=>i.inStock).reduce((t,i)=>t+(num(i.cost)||0),0))}</b></div>`;
+const valBar=()=>`<div class="valbar"><span>Total Stock Value</span><b class="m">${money(db.stock.filter(i=>i.inStock).reduce((t,i)=>t+itemValue(i),0))}</b></div>`;
 function hTog(){HV.open=!HV.open;$('#hbody').hidden=!HV.open;$('#hbt').setAttribute('aria-expanded',HV.open);$('#hbt i').textContent=HV.open?'▾':'▸'}
 /* classic catalog (offline). name|glass|garnish|instructions|ingredient/alternates:amount:unit */
 const CLASSICS=["Old Fashioned|Rocks|Orange peel|Stir with ice, strain over a large cube.|Bourbon/Rye/Whiskey:2:oz,Simple Syrup/Sugar:.25:oz,Angostura Bitters/Bitters:2:dash",
@@ -409,35 +418,26 @@ async function scanSheet(){const ok='BarcodeDetector'in window&&navigator.mediaD
   const loop=async()=>{if(!SCN.on)return;try{const r=await det.detect(v);if(r.length){stopScan();upcGo(r[0].rawValue);return}}catch(e){}setTimeout(loop,250)};loop()}
  catch(e){const m=$('#scm');if(m)m.textContent='Camera unavailable. Type the number below.';stopScan()}}
 async function upcGo(c){c=String(c||'').replace(/\D/g,'');if(!c)return toast('Enter a barcode number');stopScan();
- const m=db.stock.find(x=>x.upc===c);if(m){closeSheet();stockForm(null,{...m,id:undefined});toast('Known barcode: details autofilled');return}
+ const um=db.upcMap&&db.upcMap[c];if(um){closeSheet();stockForm(null,{...um,upc:c});toast('Known barcode: details autofilled');return}
+ const m=db.stock.find(x=>x.upc===c);if(m){closeSheet();stockForm(null,{...m,id:undefined,qty:undefined,fillLevel:100});toast('Known barcode: details autofilled');return}
  let t={cat:'Spirit',upc:c};
- if(navigator.onLine){toast('Looking up barcode…');try{const j=await(await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=product_name,brands,quantity,categories_tags,nutriments')).json();
+ if(localStorage.getItem(GEMINI.KEY)&&navigator.onLine){toast('Looking up barcode with Gemini…');try{t={...t,...await aiLookup('the product with UPC/EAN barcode '+c)}}catch(e){toast(e.message)}}
+ else if(navigator.onLine){toast('Looking up barcode…');try{const j=await(await fetch('https://world.openfoodfacts.org/api/v2/product/'+c+'.json?fields=product_name,brands,quantity,categories_tags,nutriments')).json();
   if(j.status===1&&j.product){const p=j.product,ct=(p.categories_tags||[]).join(' '),nu=p.nutriments||{};t={...t,name:p.product_name||'',brand:(p.brands||'').split(',')[0].trim(),size:p.quantity||'',abv:num(nu.alcohol_value??nu.alcohol)??'',cat:/beer/.test(ct)?'Beer':/wine/.test(ct)?'Wine':/liqueur/.test(ct)?'Liqueur':'Spirit'}}else toast('Not found online. Enter details; the barcode will be saved.')}catch(e){toast('Lookup failed. Enter details manually.')}}
  else toast('Offline: enter details once and the barcode is remembered.');
  closeSheet();stockForm(null,t)}
 /* bulk paste & label photo */
 const catOf=c=>{c=norm(c);const m=CATS.find(x=>norm(x)===c);return m||(/liqueur|liquer/.test(c)?'Liqueur':/liquor|whisk|bourbon|vodka|gin|rum|tequila|brandy|cognac/.test(c)?'Spirit':'Other')};
-function bulkSheet(){openSheet(`<h2>Bulk paste / label</h2><label class="f"><span>One item per line: Brand | Category | Size | Price, or Name | Brand | Category | Size | Price | Sub-Style | ABV. Tab-separated spreadsheet rows work too.</span><textarea id="bk" rows="6" class="m" spellcheck="false" placeholder="Buffalo Trace | Spirit | 750ml | 27.99"></textarea></label><div class="row"><button class="btn" onclick="bulkAdd()">Add items</button></div><h2>Label photo</h2><p class="mut small" id="ocm">Photograph a bottle label to pre-fill the add form. Needs a connection the first time.</p><div class="ph"><label class="btn s g2">Camera<input type="file" accept="image/*" capture="environment" hidden onchange="ocr(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="ocr(this)"></label></div><div class="row"><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
 function bulkAdd(){let n=0;$('#bk').value.split(/\r?\n/).map(l=>l.split(/\||\t/).map(x=>x.trim())).filter(a=>a.some(Boolean)).forEach(a=>{let o;
  if(a.length>=5)o={name:a[0],brand:a[1],cat:catOf(a[2]),size:a[3],cost:a[4],style:a[5]||'',abv:a[6]||''};else if(a.length===4)o={name:a[0],brand:a[0],cat:catOf(a[1]),size:a[2],cost:a[3],style:'',abv:''};else return;
  if(!o.name)return;o.cost=String(o.cost).replace(/[^\d.]/g,'');o.abv=String(o.abv).replace(/[^\d.]/g,'');if(!STY_ST.includes(o.cat))o.style='';const it={id:uid(),inStock:true,ibu:'',photo:'',...o};db.stock.push(it);hist(it,'Added');n++});
  if(!n)return toast('No valid lines found');closeSheet();commit();toast(n+' item'+(n>1?'s':'')+' added')}
-const loadScript=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.append(s)});
-function labelGuess(t){const L=t.split(/\n/).map(x=>x.trim()).filter(x=>x.length>2),a=/(\d{1,2}(?:\.\d)?)\s*%/.exec(t),z=/(\d+(?:\.\d+)?)\s*(ml|cl|l|oz|fl\.?\s?oz)\b/i.exec(t),u=t.toUpperCase();
- const cat=/\b(IPA|ALE|LAGER|STOUT|PILSNER|PORTER|BEER)\b/.test(u)?'Beer':/\b(WINE|CABERNET|MERLOT|CHARDONNAY|PINOT|RIESLING|PROSECCO)\b/.test(u)?'Wine':/\b(LIQUEUR|AMARO|VERMOUTH|TRIPLE SEC)\b/.test(u)?'Liqueur':/\b(WHISKEY|WHISKY|BOURBON|VODKA|GIN|RUM|TEQUILA|MEZCAL|BRANDY|COGNAC)\b/.test(u)?'Spirit':'Other';
- return{name:L[0]||'',brand:L[0]||'',cat,abv:a?a[1]:'',size:z?z[1]+z[2].toLowerCase().replace(/[\s.]/g,''):''}}
-async function ocr(el){const f=el.files[0];if(!f)return;const m=$('#ocm');m.textContent='Reading label…';
- try{const photo=await compress(f);let txt='';
-  if('TextDetector'in window){try{txt=(await new TextDetector().detect(await createImageBitmap(f))).map(x=>x.rawValue).join('\n')}catch(e){}}
-  if(!txt){if(!navigator.onLine)throw 0;if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js');txt=(await Tesseract.recognize(photo,'eng')).data.text}
-  closeSheet();stockForm(null,{...labelGuess(txt),photo});toast('Label read. Check the details before saving.')}
- catch(e){m.textContent='Could not read the label (it needs a connection the first time). Add the details manually.'}}
 /* art deco confirm */
 function confirmBarStock(msg,ok='Confirm'){return new Promise(res=>{const d=document.createElement('div');d.id='cfm';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');
  d.innerHTML=`<div class="card cf"><h2>BarStock</h2><p>${esc(msg)}</p><div class="row"><button class="btn" data-v="1">${esc(ok)}</button><button class="btn g2" data-v="0">Cancel</button></div></div>`;
  const kd=e=>{if(e.key==='Escape')done(false)},done=v=>{document.removeEventListener('keydown',kd);d.remove();res(v)};
  d.onclick=e=>{const b=e.target.closest('button');if(b)done(b.dataset.v==='1');else if(e.target===d)done(false)};document.addEventListener('keydown',kd);document.body.append(d);d.querySelector('.g2').focus()})}
-async function clearAll(){if(await confirmBarStock('Permanently erase ALL stock, stock history, recipes and tasting log entries? This also clears your cloud copy if you are signed in. Export a backup first if you might need this data.','Erase all')){db={stock:[],recipes:[],log:[],hist:[]};SV={};commit();toast('All data cleared')}}
+async function clearAll(){if(await confirmBarStock('Permanently erase ALL stock, stock history, recipes and tasting log entries? This also clears your cloud copy if you are signed in. Export a backup first if you might need this data.','Erase all')){db={stock:[],recipes:[],log:[],hist:[],upcMap:{}};SV={};commit();toast('All data cleared')}}
 async function resetAll(){if(await confirmBarStock('Erase everything and restore the sample data?','Erase')){seed();commit()}}
 /* service worker update banner */
 function updBanner(reg){if($('#upd'))return;const d=document.createElement('div');d.id='upd';d.className='card';d.setAttribute('role','status');
@@ -448,6 +448,99 @@ function swInit(){if(!('serviceWorker'in navigator))return;
  navigator.serviceWorker.register('sw.js').then(reg=>{const chk=()=>{if(reg.waiting&&navigator.serviceWorker.controller)updBanner(reg)};chk();
   reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')chk()})});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}
+
+/* ---------- v10: Gemini (bring your own key), quantities & fill levels, Made This!, Ask Bartender ---------- */
+/* ===== Gemini plumbing. Key is read from localStorage only (GEMINI.KEY); it is never part of `db`, backups or Firestore. ===== */
+class GemErr extends Error{constructor(m,c){super(m);this.code=c}}
+let GCOMBO=true; /* does structured output + google_search work in one request? Learned at runtime; falls back to a 2-step call. */
+async function gemRaw(model,parts,o){const key=localStorage.getItem(GEMINI.KEY);
+ if(!key)throw new GemErr('Add your Gemini API key in Data & Export to use this. Manual entry still works.','nokey');
+ if(!navigator.onLine)throw new GemErr('You are offline. Manual entry still works.','offline');
+ const gc={};if(o.schema){gc.responseMimeType='application/json';gc.responseSchema=o.schema}if(o.think)gc.thinkingConfig={thinkingLevel:o.think};
+ const body={contents:[{role:'user',parts}],generationConfig:gc};if(o.sys)body.systemInstruction={parts:[{text:o.sys}]};if(o.search)body.tools=[{google_search:{}}];
+ let r;try{r=await fetch(GEMINI.BASE+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){throw new GemErr('Could not reach Gemini. Check your connection.','net')}
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const m=(j.error&&j.error.message)||'',bad=r.status===400&&/API key/i.test(m);
+  throw new GemErr(r.status===429?'Gemini rate limit reached. Wait a minute and try again.':bad?'Gemini rejected your API key. Re-enter it in Data & Export.':r.status===403?'Gemini says this key is not allowed to do that. Check its restrictions.':r.status===404?'Gemini model not available: '+model:'Gemini error '+r.status+(m?': '+m.slice(0,140):''),bad?'badkey':r.status)}
+ const c=j.candidates&&j.candidates[0];if(!c||!c.content||!c.content.parts)throw new GemErr(j.promptFeedback&&j.promptFeedback.blockReason?'Gemini blocked that request.':'Gemini returned no answer. Try again.','empty');
+ return c.content.parts.map(p=>p.text||'').join('')}
+const parseJ=t=>{t=String(t);const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new GemErr('Gemini answer was not readable. Try again.','parse');try{return JSON.parse(t.slice(a,b+1))}catch(e){throw new GemErr('Gemini answer was not readable. Try again.','parse')}};
+/* gem(): with o.schema returns parsed JSON (structured output). With o.search also turns on Google Search grounding. */
+async function gem(model,parts,o={}){if(o.schema&&o.search&&!GCOMBO)return gem2(model,parts,o);
+ try{const t=await gemRaw(model,parts,o);return o.schema?parseJ(t):t}
+ catch(e){if(o.schema&&o.search&&e.code===400){GCOMBO=false;return gem2(model,parts,o)}throw e}}
+async function gem2(model,parts,o){const t=await gemRaw(model,parts,{...o,schema:null});return parseJ(await gemRaw(GEMINI.LITE,[{text:'Convert the following into JSON that matches the schema. Use only facts stated in it.\n\n'+t}],{schema:o.schema}))}
+const ITEM_SCHEMA={type:'OBJECT',properties:{name:{type:'STRING'},brand:{type:'STRING'},category:{type:'STRING',enum:CATS},subStyle:{type:'STRING'},size:{type:'STRING'},packSize:{type:'INTEGER'},abv:{type:'NUMBER'},ibu:{type:'NUMBER'}},required:['name','category']};
+const REC_SCHEMA={type:'OBJECT',properties:{message:{type:'STRING'},recipes:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},category:{type:'STRING',enum:RC},ingredients:{type:'ARRAY',items:{type:'OBJECT',properties:{name:{type:'STRING'},amount:{type:'NUMBER'},unit:{type:'STRING',enum:['oz','mL','dash','slice','piece']}},required:['name','amount','unit']}},instructions:{type:'STRING'},garnish:{type:'STRING'},glassware:{type:'STRING'},abv:{type:'NUMBER'},tags:{type:'ARRAY',items:{type:'STRING'}},note:{type:'STRING'}},required:['name','ingredients','instructions']}}},required:['recipes']};
+const LABEL_PROMPT='Read this bottle, can or box label. Fill in only what is visible or clearly implied. category must be one of the allowed values. subStyle is the specific type (for example Bourbon, West Coast IPA, Pinot Noir). size is the container size as printed (for example 750ml or 12oz); packSize is the number of units if it is a multipack. abv and ibu are numbers.';
+const ASK_SYS='You are a friendly, concise home-bar bartender inside the BarStock app. Suggest 1 to 4 drinks the user can make from the inventory given. Offer realistic substitutions using items on hand, and list anything still missing in the note. Use only the units oz, mL, dash, slice or piece. Never invent products the user does not own unless you clearly flag them as missing.';
+const isUpc=q=>q.length>=6&&q.length<=14&&[...q].every(c=>c>='0'&&c<='9');
+const toTpl=o=>({name:o.name||'',brand:o.brand||'',cat:catOf(o.category||''),style:o.subStyle||'',size:o.size||'',packSize:num(o.packSize)||1,abv:o.abv??'',ibu:o.ibu??''});
+const aiLookup=async what=>toTpl(await gem(GEMINI.LITE,[{text:'Use Google Search to identify '+what+'. Return its product details. If several matches exist choose the most likely one, and leave out anything you cannot confirm.'}],{schema:ITEM_SCHEMA,search:true}));
+async function aiLabel(el){const f=el.files[0];if(!f)return;const m=$('#ocm');m.textContent='Reading label with Gemini…';
+ try{const photo=await compress(f),o=await gem(GEMINI.LITE,[{inlineData:{mimeType:'image/jpeg',data:photo.split(',')[1]}},{text:LABEL_PROMPT}],{schema:ITEM_SCHEMA});closeSheet();stockForm(null,{...toTpl(o),photo});toast('Label read. Check the details, then save.')}
+ catch(e){m.textContent=e.message||'Could not read that label.'}}
+async function aiText(){const q=$('#ai_q').value.trim(),m=$('#ocm');if(!q)return toast('Enter a barcode or paste some label text');if(isUpc(q))return upcGo(q);m.textContent='Looking it up with Gemini…';
+ try{const t=await aiLookup('the product described by this text: '+q);closeSheet();stockForm(null,t);toast('Found it. Check the details, then save.')}catch(e){m.textContent=e.message}}
+function bulkSheet(){openSheet(`<h2>Smart add</h2><p class="mut small" id="ocm">${localStorage.getItem(GEMINI.KEY)?'Gemini can read a label photo or look up a barcode or description.':'Add a Gemini API key in Data & Export to unlock label photos and lookups. Manual entry and bulk paste always work.'}</p>
+<div class="ph"><label class="btn s">Label photo: camera<input type="file" accept="image/*" capture="environment" hidden onchange="aiLabel(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label></div>
+<label class="f"><span>Barcode number, or paste label text</span><textarea id="ai_q" rows="3" placeholder="012345678905  or  Buffalo Trace Kentucky Straight Bourbon 750 ml 45% ABV"></textarea></label><div class="row"><button class="btn" onclick="aiText()">Look up with Gemini</button></div>
+<h2>Bulk paste</h2><label class="f"><span>One item per line: Brand | Category | Size | Price, or Name | Brand | Category | Size | Price | Sub-Style | ABV. Tab-separated spreadsheet rows work too.</span><textarea id="bk" rows="5" class="m" spellcheck="false" placeholder="Buffalo Trace | Spirit | 750ml | 27.99"></textarea></label><div class="row"><button class="btn" onclick="bulkAdd()">Add items</button><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
+const aiCard=()=>`<h2>AI Assistant</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. Bring your own Google Gemini API key to read label photos, look up barcodes and ask the AI Bartender. The key stays in this browser only. It is never synced to the cloud or included in backups.</p><label class="f"><span>Gemini API key</span><input id="g_key" type="password" autocomplete="off" spellcheck="false" placeholder="${localStorage.getItem(GEMINI.KEY)?'A key is saved on this device':'Paste your key'}"></label><div class="btns"><button class="btn" onclick="gSave()">Save key</button><button class="btn g2" onclick="gClear()">Remove key</button></div></div>`;
+function gSave(){const v=$('#g_key').value.trim();if(!v)return toast('Paste your Gemini API key first');localStorage.setItem(GEMINI.KEY,v);toast('Gemini key saved on this device');render()}
+function gClear(){localStorage.removeItem(GEMINI.KEY);toast('Gemini key removed');render()}
+/* ===== Quantities, pack pricing, fill levels (all fields optional; older items fall back to defaults) =====
+   qty = units on hand INCLUDING the open one. fillLevel (0-100) describes the open unit; the other qty-1 units are full.
+   unitCost = packPrice / packSize
+   value    = unitCost * ((qty - 1) + fillLevel/100)     (qty<=0 -> 0)
+   e.g. 6-pack, qty 6, fill 100 -> 6 units; single bottle, qty 1, fill 40 -> 0.4 of a bottle. */
+const qtyOf=i=>num(i.qty)??1,pkOf=i=>num(i.packSize)>0?+i.packSize:1,ppOf=i=>num(i.packPrice)??num(i.cost)??0,flOf=i=>{const f=num(i.fillLevel);return f==null?100:Math.min(100,Math.max(0,f))};
+const unitCost=i=>ppOf(i)/pkOf(i),itemValue=i=>{const q=qtyOf(i);return q<=0?0:unitCost(i)*((q-1)+flOf(i)/100)};
+const qtyFill=i=>{const q=qtyOf(i),f=flOf(i),k=pkOf(i);return`<div class="qrow"><div class="step" role="group" aria-label="Quantity on hand"><button aria-label="Decrease quantity" onclick="qty('${i.id}',-1)">−</button><b class="m">${q}</b><button aria-label="Increase quantity" onclick="qty('${i.id}',1)">+</button></div><span class="mut small">on hand${k>1?' · '+k+' per pack':''}</span></div>
+<div class="fill"><div class="tube" role="img" aria-label="Fill level ${f} percent"><i style="width:${f}%"></i></div><span class="m">${f}%</span></div>
+<div class="chips" role="group" aria-label="Set fill level">${[[100,'Full 100%'],[75,'3/4 75%'],[50,'Half 50%'],[25,'1/4 25%'],[10,'Low 10%']].map(([v,l])=>`<button class="${f===v?'on':''}" onclick="fill('${i.id}',${v})">${l}</button>`).join('')}</div>`};
+function qty(id,d){const i=db.stock.find(x=>x.id===id),q=Math.max(0,qtyOf(i)+d),was=i.inStock;i.qty=q;
+ if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;hist(i,'Restocked')}commit()}
+function fill(id,v){db.stock.find(x=>x.id===id).fillLevel=v;commit()}
+/* ===== Made This! : pour math. 1 oz = 29.5735 mL; deduct (pourMl / bottleMl) * 100 percentage points from fillLevel. ===== */
+let MK={id:'',k:1,rows:[]};
+const bml=it=>{const o=sz(it.size);return o?o*OZ:null};
+function sim(it,pct){let q=qtyOf(it),f=flOf(it)-pct;while(f<=0&&q>1){q--;f+=100}if(f<0)f=0;if(f>100)f=100;return{q,f:Math.round(f*10)/10}}
+function madeRows(r,k){return r.ing.map(g=>{const a=num(g.a),it=a==null?null:find(g.n,true),ok=!!it&&(g.u==='oz'||g.u==='mL')&&!!bml(it),
+ why=a==null?'no amount':(g.u==='dash'||g.u==='slice'||g.u==='piece')?'not tracked ('+uTxt(g.u,2)+')':!it?'not in stock':!bml(it)?'bottle size unknown':'';
+ return{g,it,ok,why,oz:ok?Math.round((g.u==='mL'?a/OZ:a)*k*100)/100:0}})}
+const baTxt=x=>{const q=qtyOf(x.it),s=sim(x.it,x.oz*OZ/bml(x.it)*100);return`${flOf(x.it)}% → ${s.f}%`+(s.q!==q?` · qty ${q} → ${s.q}`:'')};
+const mkRows=()=>MK.rows.map((x,i)=>x.ok?`<div class="mrow"><span>${esc(x.g.n)}<br><small class="mut">${esc(x.it.name)}</small></span><input class="mp" type="number" min="0" step=".25" inputmode="decimal" value="${x.oz}" aria-label="Pour in ounces" oninput="mkPour(${i},this.value)"><span class="m">oz</span><div class="m small" id="mk_ba${i}">${baTxt(x)}</div></div>`:`<div class="mrow skip"><span>${esc(x.g.n)}</span><small class="mut">${x.why}</small></div>`).join('')||empty('Nothing to deduct.');
+function madeSheet(id){MK={id,k:1,rows:madeRows(db.recipes.find(x=>x.id===id),1)};drawMade()}
+function drawMade(){const r=db.recipes.find(x=>x.id===MK.id);openSheet(`<h2>Made this!</h2><p class="mut small" style="margin:0 0 6px">${esc(r.name)}. Pours below come off your shelf levels. Adjust any freehand pour.</p><div class="chips mk">${[[1,'1×'],[2,'2×'],[6,'Batch']].map(([v,l])=>`<button class="${MK.k===v?'on':''}" onclick="mkK(${v})">${l}</button>`).join('')}<input id="mk_k" type="number" min=".5" step=".5" inputmode="decimal" value="${MK.k}" aria-label="Serving multiplier" oninput="mkK(this.value,1)"></div><div id="mk_rows">${mkRows()}</div><div class="row"><button class="btn" onclick="mkGo()">Confirm</button><button class="btn g2" onclick="closeSheet()">Cancel</button></div>`)}
+function mkK(v,typing){const r=db.recipes.find(x=>x.id===MK.id);MK.k=Math.max(.5,+v||1);MK.rows=madeRows(r,MK.k);typing?$('#mk_rows').innerHTML=mkRows():drawMade()}
+function mkPour(i,v){const x=MK.rows[i];x.oz=Math.max(0,+v||0);$('#mk_ba'+i).textContent=baTxt(x)}
+function mkGo(){const r=db.recipes.find(x=>x.id===MK.id),snap=[],n0=db.hist.length;
+ MK.rows.filter(x=>x.ok&&x.oz>0).forEach(x=>{const it=x.it;snap.push({it,q:it.qty,f:it.fillLevel,s:it.inStock});const s=sim(it,x.oz*OZ/bml(it)*100);it.qty=s.q;it.fillLevel=s.f;if(s.q<=1&&s.f<=0&&it.inStock){it.inStock=false;hist(it,'Finished')}});
+ const c=cost(r);db.hist.unshift({t:Date.now(),item:r.name+(MK.k!==1?' ×'+MK.k:''),action:'Made',cost:c==null?'':+(c*MK.k).toFixed(2),cat:'Recipe'});
+ const added=db.hist.slice(0,db.hist.length-n0);closeSheet();commit();undoBar(r.name,snap,added)}
+function undoBar(name,snap,added){clearTimeout(undoBar.t);const o=$('#undo');if(o)o.remove();const d=document.createElement('div');d.id='undo';d.className='card';d.setAttribute('role','status');
+ d.innerHTML=`<span>Logged <b>${esc(name)}</b>. Shelf levels updated.</span><button class="btn s">Undo</button>`;
+ d.querySelector('button').onclick=()=>{[...snap].reverse().forEach(x=>{x.it.qty=x.q;x.it.fillLevel=x.f;x.it.inStock=x.s});db.hist=db.hist.filter(h=>!added.includes(h));d.remove();commit();toast('Undone')};
+ document.body.append(d);undoBar.t=setTimeout(()=>d.remove(),10000)}
+/* ===== Recipes: filter pills, Ask Bartender ===== */
+function recList(){const T=F.r.split(',').map(norm).filter(Boolean),M=F.rm,hasT=h=>T.every(t=>h.includes(t));
+ let L=db.recipes.filter(r=>hasT(norm(r.name+' '+r.ing.map(g=>g.n).join(' ')+' '+(r.tags||[]).join(' '))));
+ if(M==='fav')L=L.filter(r=>r.favorite);if(M==='can')L=L.filter(r=>r.ing.every(g=>have(g.n)));
+ const S=M==='cat'?[]:sortBy(L,F.rs,r=>norm(r.name),cost,ratOf),own=new Set(db.recipes.map(r=>norm(r.name)));
+ const C=(M==='all'||M==='cat'||M==='can')?CLS.map((c,k)=>({c,k})).filter(({c})=>(M==='cat'||!own.has(norm(c.name)))&&hasT(norm(c.name+' '+c.ing.map(g=>g.n.split('/').join(' ')).join(' ')))&&(M!=='can'||c.ing.every(g=>have(g.n)))).sort((a,b)=>(F.rs.startsWith('Z')?-1:1)*a.c.name.localeCompare(b.c.name)):[];
+ const out=[...S.map(r=>recCard(r)),...C.map(({c,k})=>clsCard(k,c.ing.filter(g=>!have(g.n))))];
+ return out.length?`<div class="grid">${out.join('')}</div>`:empty(M==='fav'?'No favorites yet. Tap the star on a recipe.':M==='can'?'Nothing is fully stocked for the current search.':M==='cat'?'No classic drinks match that search.':'No recipes match. Try fewer ingredients, add a recipe, or ask the Bartender.')}
+let AIR=[];
+const askCard=k=>{const a=AIR[k];return`<article class="card"><div class="top"><div class="mid"><h3>${esc(a.name)}</h3><span class="tag cls">AI</span>${a.category?`<span class="tag">${esc(a.category)}</span>`:''}${a.glassware?`<span class="tag">${esc(a.glassware)}</span>`:''}</div></div><ul class="il">${(a.ingredients||[]).map(g=>`<li class="${have(g.name)?'ok':''}"><span class="m">${fa(g.amount)} ${uTxt(g.unit,g.amount)}</span> ${esc(g.name)}</li>`).join('')}</ul><p class="small">${esc(a.instructions||'')}</p>${a.garnish?`<p class="small mut">Garnish: ${esc(a.garnish)}</p>`:''}${a.note?`<p class="need">${esc(a.note)}</p>`:''}<div class="acts"><span class="sp"></span>${a.saved?'<span class="sl">Saved</span>':`<button class="btn s" id="aib${k}" onclick="saveAI(${k})">Save to My Recipes</button>`}</div></article>`};
+function saveAI(k){const a=AIR[k];db.recipes.push({id:uid(),name:a.name,cat:a.category||'Other',ing:(a.ingredients||[]).map(g=>({n:g.name,a:g.amount,u:g.unit})),instr:a.instructions||'',garnish:a.garnish||'',glass:a.glassware||'',abv:a.abv??'',cost:'',tags:['ai',...(a.tags||[])],favorite:false,photo:''});a.saved=true;commit();const b=$('#aib'+k);if(b)b.outerHTML='<span class="sl">Saved</span>';toast(a.name+' saved to My Recipes')}
+function askSheet(){const hasKey=!!localStorage.getItem(GEMINI.KEY);openSheet(`<h2>Ask Bartender</h2><p class="mut small" style="margin:0 0 8px">${hasKey?'Describe a mood or flavor. I will use what is on your shelf.':'Add a Gemini API key in Data & Export to use the AI Bartender.'}</p><div class="chips">${['Something tart and refreshing','Drinks I am one ingredient away from','Best use of what I have'].map(t=>`<button onclick="$('#ask_q').value=this.textContent">${t}</button>`).join('')}</div><label class="f" style="margin-top:10px"><span>What are you in the mood for?</span><textarea id="ask_q" rows="3" placeholder="something tart and refreshing with gin"></textarea></label><label class="chk"><input type="checkbox" id="ask_web" checked> Search the web for drinks not in my catalog</label><div class="row"><button class="btn" onclick="askGo()">Ask</button><button class="btn g2" onclick="closeSheet()">Close</button></div><div id="ask_out" style="margin-top:14px"></div>`)}
+async function askGo(){const q=$('#ask_q').value.trim(),out=$('#ask_out');if(!q)return toast('Describe what you feel like drinking');out.innerHTML='<p class="mut">Thinking…</p>';
+ const inv=db.stock.filter(i=>i.inStock).slice(0,120).map(i=>i.name+(i.brand?' ('+i.brand+')':'')+(i.style?' ['+i.style+']':'')+(flOf(i)<100?' '+flOf(i)+'% left':'')).join('; ')||'(nothing in stock)';
+ const near=[...db.recipes,...CLS].map(r=>({n:r.name,m:r.ing.filter(g=>!have(g.n))})).filter(x=>x.m.length===1).slice(0,25).map(x=>x.n+' (missing '+(x.m[0].n||x.m[0].name).split('/')[0]+')').join('; ');
+ try{const j=await gem(GEMINI.FLASH,[{text:`In stock: ${inv}\nBar staples counted as on hand: ${ST.on?'yes':'no'}\nAlmost makeable: ${near||'none'}\nRequest: ${q}`}],{schema:REC_SCHEMA,think:'LOW',search:$('#ask_web').checked,sys:ASK_SYS});
+  AIR=j.recipes||[];out.innerHTML=(j.message?`<p class="small">${esc(j.message)}</p>`:'')+(AIR.length?`<div class="grid">${AIR.map((a,k)=>askCard(k)).join('')}</div>`:empty('No suggestions came back. Try rewording.'))}
+ catch(e){out.innerHTML=`<p class="need">${esc(e.message)}</p>`}}
 
 /* ---------- shell ---------- */
 const VIEW={stock:vStock,rec:vRec,make:vMake,log:vLog,exp:vExp},LIST={stock:stockList,rec:recList,log:logList};

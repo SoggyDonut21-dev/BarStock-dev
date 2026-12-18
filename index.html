@@ -259,7 +259,7 @@ function stChg(){const v=$('#f_cat').value;$('#fsty').hidden=!STY_ST.includes(v)
 function stockForm(id,tpl){const i=db.stock.find(x=>x.id===id)||tpl||{cat:'Spirit'};editing=id||null;tmp=i.photo||'';
  openSheet(`<h2>${id?'Edit':'Add'} item</h2>${fld('f_name','Item name',i.name,'text','list="dnm" onchange="stFill()"')}${fld('f_brand','Brand / brewery',i.brand,'text','list="dbr"')}<label class="f"><span>Category</span><select id="f_cat" onchange="stChg()">${CATS.map(c=>`<option ${c===i.cat?'selected':''}>${c}</option>`).join('')}</select></label>${fld('f_abv','ABV (%)',i.abv,'number',NUM)}<label class="f" id="fsty" ${STY_ST.includes(i.cat)?'':'hidden'}><span id="fsl">${stLabel(i.cat)}</span><input id="f_style" list="${LISTID[i.cat]||'bl'}" value="${esc(i.style)}"></label><div id="fibu" ${i.cat==='Beer'?'':'hidden'}>${fld('f_ibu','IBU',i.ibu,'number',NUM)}</div>${fld('f_size','Bottle / pack size (e.g. 750ml, 6-pack 12oz)',i.size,'text','list="dsz"')}${fld('f_qty','Quantity on hand (units)',i.qty??(id?1:(num(i.packSize)||1)),'number','min="0" step="1" inputmode="numeric"')}${fld('f_pk','Units per pack (1 for a single bottle, 6 for a 6-pack)',i.packSize??1,'number','min="1" step="1" inputmode="numeric"')}${fld('f_cost','Pack price paid ($)',i.packPrice??i.cost,'number',NUM)}${fld('f_fill','Fill level of the open bottle (%)',i.fillLevel??100,'number','min="0" max="100" step="1" inputmode="numeric"')}${photoField()}${formBtns('saveStock')}`)}
 function saveStock(){const n=$('#f_name').value.trim();if(!n)return toast('Enter an item name');const cat=$('#f_cat').value,b=cat==='Beer';
- const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:STY_ST.includes(cat)?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,packPrice:$('#f_cost').value,qty:num($('#f_qty').value)??1,packSize:Math.max(1,num($('#f_pk').value)||1),fillLevel:Math.min(100,Math.max(0,num($('#f_fill').value)??100)),photo:tmp};
+ const d={name:n,brand:$('#f_brand').value.trim(),cat,abv:$('#f_abv').value,ibu:b?$('#f_ibu').value:'',style:STY_ST.includes(cat)?$('#f_style').value.trim():'',size:$('#f_size').value.trim(),cost:$('#f_cost').value,packPrice:$('#f_cost').value,qty:num($('#f_qty').value)??1,packSize:Math.max(1,num($('#f_pk').value)||1),fillLevel:Math.min(100,Math.max(0,num($('#f_fill').value)??100)),ignoredLow:false,photo:tmp};
  if(editing)Object.assign(db.stock.find(x=>x.id===editing),d);else{const it={id:uid(),inStock:d.qty>0,...d};db.stock.push(it);hist(it,'Added')}
  closeSheet();commit()}
 function toggle(id){const i=db.stock.find(x=>x.id===id);i.inStock=!i.inStock;if(i.inStock){if(qtyOf(i)<1)i.qty=pkOf(i);if(flOf(i)<=0)i.fillLevel=100}hist(i,i.inStock?'Restocked':'Finished');commit()}
@@ -417,8 +417,7 @@ function fillDL(){const set=(id,a)=>$('#'+id).innerHTML=uq(a).map(x=>`<option va
  set('dbr',[...db.stock.map(i=>i.brand),...db.log.map(e=>e.brand)]);set('dsz',db.stock.map(i=>i.size));set('dgl',[...GLASS,...db.recipes.map(r=>r.glass)]);set('dgn',db.recipes.map(r=>r.garnish));set('dpl',db.log.map(e=>e.place));set('dnm',[...db.stock.map(i=>i.name),...db.log.map(e=>e.name)])}
 function stFill(){if(editing)return;const m=db.stock.find(x=>norm(x.name)===norm($('#f_name').value));if(!m)return;$('#f_cat').value=m.cat;stChg();
  [['f_brand',m.brand],['f_abv',m.abv],['f_style',m.style],['f_ibu',m.ibu],['f_size',m.size],['f_cost',m.cost]].forEach(([id,v])=>{const e=$('#'+id);if(e&&!e.value&&v!=null&&v!=='')e.value=v})}
-function restock(id){const i=db.stock.find(x=>x.id===id);i.inStock=true;if(qtyOf(i)<1)i.qty=pkOf(i);i.fillLevel=100;hist(i,'Restocked');commit();toast(i.name+' restocked')}
-function dupStock(id){stockForm(null,{...db.stock.find(x=>x.id===id),id:undefined,qty:undefined,fillLevel:100})}
+function restock(id){const i=db.stock.find(x=>x.id===id);i.inStock=true;if(qtyOf(i)<1)i.qty=pkOf(i);i.fillLevel=100;i.ignoredLow=false;hist(i,'Restocked');commit();toast(i.name+' restocked')}function dupStock(id){stockForm(null,{...db.stock.find(x=>x.id===id),id:undefined,qty:undefined,fillLevel:100})}
 function favRec(id){const r=db.recipes.find(x=>x.id===id);r.favorite=!r.favorite;save();tab==='bartender'?render():upd()}
 const valBar=()=>`<div class="valbar"><span>Total Stock Value</span><b class="m">${money(db.stock.filter(i=>i.inStock).reduce((t,i)=>t+itemValue(i),0))}</b></div>`;
 function hTog(){HV.open=!HV.open;$('#hbody').hidden=!HV.open;$('#hbt').setAttribute('aria-expanded',HV.open);$('#hbt i').textContent=HV.open?'▾':'▸'}
@@ -579,9 +578,15 @@ const qtyFill=i=>{const q=qtyOf(i),f=flOf(i),k=pkOf(i);
 
 function fillPreview(id,v){const n=Math.min(100,Math.max(0,Math.round(+v||0)));const bar=$('#fbar-'+id),tx=$('#ftxt-'+id);if(bar)bar.style.width=n+'%';if(tx)tx.textContent=n+'%'}
 function qty(id,d){const i=db.stock.find(x=>x.id===id),q=Math.max(0,qtyOf(i)+d),was=i.inStock;i.qty=q;
- if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;hist(i,'Restocked')}commit()}
-function fill(id,v){const i=db.stock.find(x=>x.id===id);if(!i)return;i.fillLevel=Math.min(100,Math.max(0,Math.round(+v||0)));commit()}
-
+ if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;i.ignoredLow=false;hist(i,'Restocked')}commit()} if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;hist(i,'Restocked')}commit()}
+function fill(id, v) {
+  const i = db.stock.find(x => x.id === id);
+  if (!i) return;
+  const next = Math.min(100, Math.max(0, Math.round(+v || 0)));
+  i.fillLevel = next;
+  if (next > 10 && qtyOf(i) > 0) i.ignoredLow = false;
+  commit();
+}
 /* ===== Made This! : pour & bitters dash math.
    1 oz = 29.5735 mL; volume pour deducts (pourMl / bottleMl) * 100 percentage points from fillLevel.
    Bitters dashes deduct (dashes * DASH_ML / bottleMl) * 100 percentage points, or dashes * 2% if bottle size has no mL/oz. ===== */

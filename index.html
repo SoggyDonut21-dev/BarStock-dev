@@ -144,8 +144,7 @@ button.stat{color:var(--tx);cursor:pointer}.gh{font:700 14px var(--cond);letter-
 <script>
 'use strict';
 /* ===== Gemini config: model IDs live here (bring-your-own-key; key stored only in localStorage). ===== */
-const GEMINI={BASE:'https://generativelanguage.googleapis.com/v1beta/models/',LITE:'gemini-3.5-flash-lite' /* extraction, vision, structured JSON */,FLASH:'gemini-3.8-flash' /* reasoning, recommendations */,KEY:'barstock_gkey'};
-const OZ=29.5735; /* mL per fluid ounce */
+const GEMINI={BASE:'https://generativelanguage.googleapis.com/v1beta/models/',LITE:'gemini-3.5-flash-lite' /* extraction, vision, structured JSON */,FLASH:'gemini-3.5-flash-lite' /* reasoning, recommendations */,KEY:'barstock_gkey'};const OZ=29.5735; /* mL per fluid ounce */
 const srt=a=>[...a].sort((x,y)=>(x==='Other')-(y==='Other')||x.localeCompare(y)),SPIRITS=['Whiskey','Vodka','Gin','Rum','Brandy','Tequila/Mezcal','Liqueurs','Bitters'],SHOWSTY=['Beer','Cider','Spirit','Wine'];
 const KEY='barstock_v1',VER='1.0.0',CATS=srt(['Spirit','Liqueur','Mixer','Bitters','Garnish','Beer','Mocktail','Dirty Soda','Wine','Other']),LTYPES=srt(['Beer','Cocktail','Spirit','Cider','Mocktail','Dirty Soda','Wine','Other']),FTYPES=srt(['Spirit','Liqueur','Mixer','Beer','Garnish','Bitters','Mocktail','Dirty Soda','Cider','Cocktail','Wine','Other']),RC=srt(['Classic','Sour','Highball','Tiki','Dirty Soda','Wine','Other']),NUM='step="any" inputmode="decimal"';
 const $=s=>document.querySelector(s),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -457,8 +456,7 @@ async function gemRaw(model,parts,o){const key=localStorage.getItem(GEMINI.KEY);
  if(!key)throw new GemErr('Add your Gemini API key in Data & Export to use this. Manual entry still works.','nokey');
  if(!navigator.onLine)throw new GemErr('You are offline. Manual entry still works.','offline');
  const gc={};if(o.schema){gc.responseMimeType='application/json';gc.responseSchema=o.schema}if(o.think)gc.thinkingConfig={thinkingLevel:o.think};
- const body={contents:[{role:'user',parts}],generationConfig:gc};if(o.sys)body.systemInstruction={parts:[{text:o.sys}]};if(o.search)body.tools=[{google_search:{}}];
- let r;try{r=await fetch(GEMINI.BASE+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){throw new GemErr('Could not reach Gemini. Check your connection.','net')}
+const body={contents:[{role:'user',parts}],generationConfig:gc};if(o.sys)body.systemInstruction={parts:[{text:o.sys}]}; let r;try{r=await fetch(GEMINI.BASE+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)})}catch(e){throw new GemErr('Could not reach Gemini. Check your connection.','net')}
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok){const m=(j.error&&j.error.message)||'',bad=r.status===400&&/API key/i.test(m);
   throw new GemErr(r.status===429?'Gemini rate limit reached. Wait a minute and try again.':bad?'Gemini rejected your API key. Re-enter it in Data & Export.':r.status===403?'Gemini says this key is not allowed to do that. Check its restrictions.':r.status===404?'Gemini model not available: '+model:'Gemini error '+r.status+(m?': '+m.slice(0,140):''),bad?'badkey':r.status)}

@@ -330,7 +330,7 @@ const hd=t=>{const d=new Date(t);return new Date(d-d.getTimezoneOffset()*6e4).to
 function histBody(){const L=db.hist.filter(h=>(!HV.f||hd(h.t)>=HV.f)&&(!HV.t||hd(h.t)<=HV.t)),S=L.slice(0,HV.n);
  return`<ul class="hl">${S.map(h=>`<li><span class="m mut">${fdt(h.t)}</span><br>${esc(h.item)}: ${h.action} <span class="m">${money(h.cost)}</span></li>`).join('')||`<li class="mut">${db.hist.length?'No entries in that date range.':'No history yet.'}</li>`}</ul><p class="mut small m">Showing ${S.length} of ${L.length}</p><div class="row">${S.length<L.length?'<button class="btn s" onclick="HV.n+=10;hRe()">Show more</button><button class="btn s g2" onclick="HV.n=1e9;hRe()">Show all</button>':''}${HV.n>10&&L.length>10?'<button class="btn s g2" onclick="HV.n=10;hRe()">Show less</button>':''}</div>`}
 const hRe=()=>{$('#hist').innerHTML=histBody()};
-function vStock(){return`<div class="bar"><input type="search" placeholder="Search stock" value="${esc(F.s)}" oninput="F.s=this.value;upd()"><select onchange="F.sc=this.value;upd()"><option value="">All Categories</option>${CATS.map(c=>`<option ${c===F.sc?'selected':''}>${c}</option>`).join('')}</select><select aria-label="Sort stock" onchange="F.ss=this.value;upd()">${sortOpts(F.ss)}</select><button class="btn" onclick="stockForm()">+ Add item</button></div><div class="bar"><button class="btn s g2" onclick="bulkSheet()">Label Photo</button></div>${stats()}<div class="seg" role="group" aria-label="Stock filter"><button class="${F.sv==='in'?'on':''}" onclick="F.sv='in';render()">In Stock</button><button class="${F.sv==='out'?'on':''}" onclick="F.sv='out';render()">Out of Stock</button></div><div id="list">${stockList()}</div>
+function vStock(){return`<div class="bar"><button class="btn s g2" onclick="bulkSheet()">Label Photo</button><button class="btn s g2" onclick="addLowStockManual()">+ Add out-of-stock item</button></div>
 ${valBar()}<button class="hhd" id="hbt" aria-expanded="${HV.open}" onclick="hTog()"><span>Stock History</span><i>${HV.open?'▾':'▸'}</i></button><div class="card" id="hbody" ${HV.open?'':'hidden'}><div class="bar"><label class="f" style="flex:1 1 130px;margin:0"><span>From</span><input type="date" value="${HV.f}" onchange="HV.f=this.value;HV.n=10;hRe()"></label><label class="f" style="flex:1 1 130px;margin:0"><span>To</span><input type="date" value="${HV.t}" onchange="HV.t=this.value;HV.n=10;hRe()"></label><button class="btn s g2" style="align-self:flex-end" onclick="HV.f=HV.t='';HV.n=10;render()">Clear dates</button></div><div id="hist">${histBody()}</div></div>`}
 const stLabel=c=>c==='Spirit'?'Spirit type (e.g. Bourbon, Gin)':c==='Liqueur'?'Liqueur style (e.g. Amaro, Triple Sec, Vermouth)':c==='Wine'?'Wine style (e.g. Pinot Noir, Red)':'Beer style';
 function stChg(){const v=$('#f_cat').value;$('#fsty').hidden=!STY_ST.includes(v);$('#fibu').hidden=v!=='Beer';$('#fsl').textContent=stLabel(v);$('#f_style').setAttribute('list',LISTID[v]||'bl')}
@@ -380,7 +380,12 @@ function vLedger(){return`${lowStockCard()}${shopListCard()}<div class="bar"><in
 function lowStockCard(){
   const L=db.stock.filter(isLowStock);
   if(!L.length)return '';
-  return`<h2>Low Stock (≤10% or 0 Qty)</h2><div class="card">${L.map(i=>`<div class="row2" style="cursor:default"><span><b>${esc(i.name)}</b> <small class="mut">${qtyOf(i)===0?'Out of stock':flOf(i)+'% left'}</small></span><span style="display:flex;gap:8px;align-items:center"><label class="chk" style="margin:0"><input type="checkbox" onchange="moveToShop('${i.id}')"> Shop</label><button class="btn s g2" onclick="ignoreLow('${i.id}')">Ignore</button></span></div>`).join('')}</div>`;
+  return`<h2>Low Stock (≤10% or 0 Qty)</h2><div class="card"><div class="bar"><button class="btn s g2" onclick="addLowStockManual()">+ Add item not in stock</button></div>${L.map(i=>`<div class="row2" style="cursor:default"><span><b>${esc(i.name)}</b> <small class="mut">${qtyOf(i)===0?'Out of stock':flOf(i)+'% left'}</small></span><span style="display:flex;gap:8px;align-items:center"><label class="chk" style="margin:0"><input type="checkbox" onchange="moveToShop('${i.id}')"> Shop</label><button class="btn s dng" onclick="deleteLowStock('${i.id}')">Delete</button></span></div>`).join('')}</div>`;
+}
+
+function lowStockCard(){
+  const L=db.stock.filter(isLowStock);
+  return`<h2>Low Stock (≤10% or 0 Qty)</h2><div class="card"><div class="bar"><button class="btn s g2" onclick="addLowStockManual()">+ Add item not in stock</button></div>${L.length?L.map(i=>`<div class="row2" style="cursor:default"><span><b>${esc(i.name)}</b> <small class="mut">${qtyOf(i)===0?'Out of stock':flOf(i)+'% left'}</small></span><span style="display:flex;gap:8px;align-items:center"><label class="chk" style="margin:0"><input type="checkbox" onchange="moveToShop('${i.id}')"> Shop</label><button class="btn s dng" onclick="deleteLowStock('${i.id}')">Delete</button></span></div>`).join(''):empty('No low-stock items right now.')}</div>`;
 }
 
 function shopListCard(){
@@ -399,6 +404,23 @@ function moveToShop(id){
 function ignoreLow(id){
   const i=db.stock.find(x=>x.id===id);if(!i)return;
   i.ignoredLow=true;commit();
+}
+
+function addLowStockManual(){
+  stockForm(null,{cat:'Spirit',qty:0,fillLevel:0,inStock:false});
+}
+
+async function deleteLowStock(id){
+  const i=db.stock.find(x=>x.id===id);if(!i)return;
+  if(!await confirmBarStock('Delete '+i.name+'?','Delete'))return;
+  hist(i,'Removed');
+  db.stock=db.stock.filter(x=>x.id!==id);
+  db.shop=(db.shop||[]).filter(s=>s.stockId!==id&&norm(s.name)!==norm(i.name));
+  commit();
+}
+
+function addLowStockManual(){
+  stockForm(null,{cat:'Spirit',qty:0,fillLevel:0,inStock:false});
 }
 
 function addShop(){
@@ -628,8 +650,7 @@ async function aiText(){const q=$('#ai_q').value.trim(),m=$('#ocm');if(!q)return
  }catch(e){m.textContent=e.message}}
 
 function bulkSheet(){openSheet(`<h2>Label Photo</h2><p class="mut small" id="ocm">${localStorage.getItem(GEMINI.KEY)?'Take a photo of a bottle or can label with Gemini, or paste label text below.':'Add a Gemini API key in Data & Export to use Gemini label reading. Bulk paste always works.'}</p>
-<div class="ph"><label class="btn s">Take Label Photo<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label></div>
-<label class="f"><span>Or paste label text</span><textarea id="ai_q" rows="3" placeholder="Buffalo Trace Kentucky Straight Bourbon 750 ml 45% ABV"></textarea></label><div class="row"><button class="btn" onclick="aiText()">Read Text with Gemini</button></div>
+<div class="ph"><label class="btn s">Take Label Photo<input type="file" accept="image/*" capture="environment" hidden onchange="aiLabel(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label></div><label class="f"><span>Or paste label text</span><textarea id="ai_q" rows="3" placeholder="Buffalo Trace Kentucky Straight Bourbon 750 ml 45% ABV"></textarea></label><div class="row"><button class="btn" onclick="aiText()">Read Text with Gemini</button></div>
 <h2>Bulk paste</h2><label class="f"><span>One item per line: Brand | Category | Size | Price, or Name | Brand | Category | Size | Price | Sub-Style | ABV. Tab-separated spreadsheet rows work too.</span><textarea id="bk" rows="5" class="m" spellcheck="false" placeholder="Buffalo Trace | Spirit | 750ml | 27.99"></textarea></label><div class="row"><button class="btn" onclick="bulkAdd()">Add items</button><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
 
 const aiCard=()=>`<h2>AI Assistant</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. Bring your own Google Gemini API key to read label photos and ask the AI Bartender. The key stays in this browser only. It is never synced to the cloud or included in backups.</p><label class="f"><span>Gemini API key</span><input id="g_key" type="password" autocomplete="off" spellcheck="false" placeholder="${localStorage.getItem(GEMINI.KEY)?'A key is saved on this device':'Paste your key'}"></label><div class="btns"><button class="btn" onclick="gSave()">Save key</button><button class="btn g2" onclick="gClear()">Remove key</button></div></div>`;

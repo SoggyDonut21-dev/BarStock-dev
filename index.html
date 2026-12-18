@@ -577,8 +577,7 @@ const qtyFill=i=>{const q=qtyOf(i),f=flOf(i),k=pkOf(i);
  return`<div class="qrow"><div class="step" role="group" aria-label="Quantity on hand"><button type="button" aria-label="Decrease quantity" onclick="qty('${i.id}',-1)">−</button><b class="m">${q}</b><button type="button" aria-label="Increase quantity" onclick="qty('${i.id}',1)">+</button></div><span class="mut small">on hand${k>1?' · '+k+' per pack':''}</span></div>${sliderHtml}`};
 
 function fillPreview(id,v){const n=Math.min(100,Math.max(0,Math.round(+v||0)));const bar=$('#fbar-'+id),tx=$('#ftxt-'+id);if(bar)bar.style.width=n+'%';if(tx)tx.textContent=n+'%'}
-function qty(id,d){const i=db.stock.find(x=>x.id===id),q=Math.max(0,qtyOf(i)+d),was=i.inStock;i.qty=q;
- if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;i.ignoredLow=false;hist(i,'Restocked')}commit()}function fill(id, v) {
+function qty(id,d){const i=db.stock.find(x=>x.id===id),q=Math.max(0,qtyOf(i)+d),was=i.inStock;i.qty=q; if(q===0&&was){i.inStock=false;hist(i,'Finished')}else if(q>0&&!was){i.inStock=true;i.fillLevel=100;i.ignoredLow=false;hist(i,'Restocked')}commit()}{
   const i = db.stock.find(x => x.id === id);
   if (!i) return;
   const next = Math.min(100, Math.max(0, Math.round(+v || 0)));

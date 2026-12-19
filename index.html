@@ -249,7 +249,7 @@ const ratOf=x=>x.rating>0?+x.rating:null,sortOpts=cur=>SORTS.map(o=>`<option ${o
 function sortBy(L,m,nm,co,ra){const A=[...L],ix=new Map(A.map((x,k)=>[x,k])),N=(f,d)=>(a,b)=>{const x=f(a),y=f(b);return x==null||y==null?(x==null)-(y==null):d*(x-y)||nm(a).localeCompare(nm(b))};
  return A.sort({'A to Z':(a,b)=>nm(a).localeCompare(nm(b)),'Z to A':(a,b)=>nm(b).localeCompare(nm(a)),'Cost High to Low':N(co,-1),'Cost Low to High':N(co,1),'Rating High to Low':N(ra,-1),'Rating Low to High':N(ra,1),'Recently Added':(a,b)=>ix.get(b)-ix.get(a)}[m])}
 const WINES=['Dessert','Fortified','Red','Rosé','Sparkling','White'],BASE={beer:[],spirit:SPIRITS,wine:WINES,liqueur:['Amaro','Coffee Liqueur','Cream Liqueur','Triple Sec','Vermouth']},TYP={beer:'Beer',spirit:'Spirit',wine:'Wine',liqueur:'Liqueur'},LISTID={Beer:'bl',Cider:'bl',Spirit:'sl',Wine:'wl',Liqueur:'ql'},STY_ST=['Beer','Spirit','Wine','Liqueur'];
-const SUB={stock:'MY STOCK',rec:'Recipe Book',bartender:'BARTENDER · WHAT CAN I MAKE?',ledger:'Ledger · Tasting Log',exp:'Data &amp; Export'};
+const SUB={stock:'MY STOCK',rec:'RECIPE BOOK',bartender:'BARTENDER · WHAT CAN I MAKE?',ledger:'LOW-STOCK · TASTING LOG',exp:'Data &amp; Export'};
 function styleList(k){const seen=new Set(BASE[k].map(norm)),o=[],T=TYP[k];[...db.stock.filter(i=>i.cat===T).map(i=>i.style),...db.log.filter(e=>e.type===T).map(e=>e.style)].forEach(x=>{x=(x||'').trim();if(x&&!seen.has(norm(x))){seen.add(norm(x));o.push(x)}});return[...BASE[k],...o.sort((a,b)=>a.localeCompare(b))]}
 const beerStyles=()=>styleList('beer');
 const lsMatch=e=>{const v=F.ls;if(v==='@beer')return e.type==='Beer';if(v==='@spirit')return e.type==='Spirit'||SPIRITS.some(x=>norm(x)===norm(e.style));if(v==='@wine')return e.type==='Wine';return norm(e.style)===norm(v)};

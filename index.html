@@ -32,7 +32,7 @@ div.th{cursor:default}
 .th-cat,.th-foot{font:700 8px var(--cond);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;color:#3a2508;background:none}
 .th-cat{padding:4px 2px 3px;border-bottom:1px solid #6B4C1D}
 .th-foot{padding:3px 2px 4px;border-top:1px solid #6B4C1D;letter-spacing:.14em}
-.th-code{flex:1;display:flex;align-items:center;justify-content:center;padding:3px 4px;font:700 11.5px/1.1 var(--cond);letter-spacing:.03em;text-transform:uppercase;color:#2a1a06;text-shadow:0 1px 0 #F6DFA0,0 -1px 0 #6b4c1d44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.th-code{flex:1;display:flex;align-items:center;justify-content:center;padding:3px 4px;font:700 13px/1.05 var(--cond);letter-spacing:.03em;text-transform:uppercase;color:#2a1a06;text-shadow:0 1px 0 #F6DFA0,0 -1px 0 #6b4c1d44;word-break:break-word;overflow:hidden}
 .mid{flex:1;min-width:0}
 .mid h3{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
 .tag{display:inline-block;border:1px solid var(--brass);color:var(--gold);font-size:12px;padding:0 7px;margin:5px 4px 0 0;border-radius:2px}
@@ -99,7 +99,7 @@ nav .on{color:var(--gold);border-top-color:var(--gold)}
 .sv input{width:76px;padding:6px 8px;font-family:ui-monospace,Menlo,Consolas,monospace}
 :root{--cond:"Roboto Condensed","sans-serif-condensed","Arial Narrow","Avenir Next Condensed",Futura,"Trebuchet MS",sans-serif;--bras:linear-gradient(135deg,#F3D28B 0%,#C79A4B 24%,#B88A3E 42%,#6B4C1D 58%,#A5772F 78%,#E7C27A 100%);--rv:radial-gradient(circle at 35% 30%,#FFF1C7 0 .8px,#E2B866 1.6px,#B88A3E 2.8px,#5a3d14 3.8px,transparent 4.3px);--cl:linear-gradient(#D6A95C,#D6A95C)}
 body{background:transparent}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;border:12px solid #231109;border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22320%22%20height%3D%22320%22%20viewBox%3D%220%200%20320%20320%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22wg%22%20x%3D%220%25%22%20y%3D%220%25%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3CfeTurbulence%20type%3D%22fractalNoise%22%20baseFrequency%3D%220.012%200.14%22%20numOctaves%3D%223%22%20seed%3D%2214%22%20result%3D%22grain%22/%3E%3CfeColorMatrix%20type%3D%22matrix%22%20values%3D%220.35%200%200%200%200.14%20%200.18%200%200%200%200.06%20%200.09%200%200%200%200.03%20%200%200%200%200.42%200%22%20in%3D%22grain%22%20result%3D%22tint%22/%3E%3CfeComposite%20operator%3D%22over%22%20in%3D%22tint%22%20in2%3D%22SourceGraphic%22/%3E%3C/filter%3E%3C/defs%3E%3Crect%20width%3D%22320%22%20height%3D%22320%22%20fill%3D%22%23231109%22%20filter%3D%22url%28%23wg%29%22/%3E%3Cpath%20d%3D%22M0%2042%20Q80%2038%20160%2044%20T320%2040%20M0%20118%20Q95%20124%20190%20115%20T320%20120%20M0%20205%20Q85%20198%20175%20208%20T320%20202%20M0%20278%20Q100%20284%20205%20275%20T320%20280%22%20fill%3D%22none%22%20stroke%3D%22%23472313%22%20stroke-width%3D%221.2%22%20opacity%3D%220.55%22/%3E%3C/svg%3E") 12 fill;background:radial-gradient(135% 105% at 50% 36%,transparent 52%,#1c0d0799 88%,#120804cc 100%),linear-gradient(135deg,transparent 49.8%,#C79A4B18 50%,transparent 50.25%),linear-gradient(45deg,transparent 49.8%,#C79A4B10 50%,transparent 50.25%),radial-gradient(75% 40% at 50% 8%,#16494e 0%,transparent 72%),linear-gradient(180deg,#0d2f33 0%,#0a2428 45%,#081b1e 100%);box-shadow:inset 0 0 0 1px #B88A3E,inset 0 0 0 3px #1e0f08,inset 0 0 60px #000a}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;border:10px solid transparent;border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237a4128'/%3E%3Cstop offset='35%25' stop-color='%23542919'/%3E%3Cstop offset='68%25' stop-color='%2338190f'/%3E%3Cstop offset='100%25' stop-color='%23683520'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' fill='url(%23w)'/%3E%3Cpath d='M-10 18 Q30 12 65 20 T130 16 M-10 42 Q40 48 75 38 T130 44 M-10 68 Q25 60 60 70 T130 66 M-10 94 Q45 102 80 90 T130 96' fill='none' stroke='%23240f08' stroke-opacity='0.48' stroke-width='1.5'/%3E%3Cpath d='M-10 28 Q35 34 70 25 T130 30 M-10 55 Q20 48 55 56 T130 53 M-10 81 Q38 74 72 83 T130 79 M-10 108 Q30 102 65 110 T130 106' fill='none' stroke='%239c5838' stroke-opacity='0.26' stroke-width='1.1'/%3E%3C/svg%3E") 10 repeat;background:radial-gradient(70% 38% at 50% 10%,#16494e 0%,transparent 72%),linear-gradient(180deg,#0d2f33 0%,#0a2428 45%,#081b1e 100%);box-shadow:inset 0 0 0 1px #B88A3E,inset 0 0 0 3px #2a140c,inset 0 0 60px #000a}
 header{padding-bottom:14px;border-bottom:0;overflow:hidden}
 header::after{display:block;content:"";position:absolute;left:6%;right:6%;bottom:2px;height:5px;opacity:.75;pointer-events:none;background:linear-gradient(135deg,#B88A3E 25%,transparent 25%) -4px 0/8px 8px,linear-gradient(225deg,#B88A3E 25%,transparent 25%) -4px 0/8px 8px}
 .deco{position:absolute;top:calc(8px + env(safe-area-inset-top));width:92px;height:54px;background:var(--l) 0 0/100% 2px,var(--l) 0 0/2px 100%,var(--l) 8px 8px/72% 1.5px,var(--l) 8px 8px/1.5px 70%,var(--l) 16px 16px/44% 1px;background-repeat:no-repeat}
@@ -149,7 +149,7 @@ input,select,textarea{border-color:#9a7434;background:#071b1e;border-radius:2px;
 .ddi{border-color:#1f4a4e;margin-bottom:4px;padding:8px 10px}
 .ddi.on,.ddh.on{background:#2a2410;border-color:#E2B866;color:#F6D894}
 nav{background:linear-gradient(#173a3e,#0a2023);border-top:3px solid #B88A3E;box-shadow:0 -2px 0 #3d2a0c,0 -10px 18px #000b}
-nav::before{content:"";position:absolute;left:50%;top:-10px;width:130px;height:8px;transform:translateX(-50%);background:linear-gradient(#F3D28B,#B88A3E);clip-path:polygon(0 100%,10% 0,90% 0,100% 100%)}
+nav::before{content:"";position:fixed;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));width:130px;height:8px;transform:translateX(-50%);background:linear-gradient(#F3D28B,#B88A3E);clip-path:polygon(0 100%,10% 0,90% 0,100% 100%)}
 nav button{font:700 11px/1 var(--cond);letter-spacing:.1em;text-transform:uppercase;gap:5px;padding:10px 2px 8px;border-top:0;color:#C5D5D2}
 nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{background:linear-gradient(#F6D894 0%,#E2B866 40%,#C79A4B 52%,#B88A3E 53%,#C99D4C 100%);box-shadow:inset 0 1px 0 #fff0bf,inset 0 -2px 0 #8a6428aa;color:#1b1206}
@@ -293,12 +293,12 @@ const fixU=()=>db.recipes.forEach(r=>(r.ing||[]).forEach(g=>{if(g.u==='ml')g.u='
 ['stock','recipes','log','hist'].forEach(k=>db[k]=db[k]||[]);db.upcMap=db.upcMap||{};db.shop = db.shop || [];fixU();
 
 /* ---------- calculations ---------- */
-const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-const RXC=new Map(),has=(a,b)=>{if(!b)return false;let r=RXC.get(b);if(!r){r=new RegExp('\\b'+rx(b)+'\\b');RXC.set(b,r)}return r.test(a)};
+const rx=s=>s.replace(/[.*+?^${}()|[\]\]/g,'\$&');
+const RXC=new Map(),has=(a,b)=>{if(!b)return false;let r=RXC.get(b);if(!r){r=new RegExp('\b'+rx(b)+'\b');RXC.set(b,r)}return r.test(a)};
 const findStock=(n,only)=>{n=norm(n);return n&&db.stock.find(i=>(!only||i.inStock)&&(has(norm(i.name),n)||has(n,norm(i.name))||has(norm(i.brand+' '+i.name),n)||(i.style&&has(norm(i.style),n))))};
 const oz=(a,u)=>u==='mL'?a/OZ:u==='dash'?a*DASH_ML/OZ:a;
-const sz=s=>{const m=/([\d.]+)\s*(ml|cl|l|oz)\b/i.exec(s||'');if(!m)return null;const v=+m[1],u=m[2].toLowerCase();return u==='oz'?v:v*(u==='ml'?1:u==='cl'?10:1000)/OZ};
-const pc=s=>{const m=/(\d+)\s*(?:pcs?|pieces?|count|ct|slices?)\b/i.exec(s||'');return m?+m[1]:null};
+const sz=s=>{const m=/([\d.]+)\s*(ml|cl|l|oz)/i.exec(s||'');if(!m)return null;const v=+m[1],u=m[2].toLowerCase();return u==='oz'?v:v*(u==='ml'?1:u==='cl'?10:1000)/OZ};
+const pc=s=>{const m=/(\d+)\s*(?:pcs?|pieces?|count|ct|slices?)/i.exec(s||'');return m?+m[1]:null};
 function calc(ing){let c=0,t=0,al=0,any=false;for(const g of ing){const a=num(g.a);if(a==null)continue;const it=findStock(g.n,true)||findStock(g.n),p=it&&ppOf(it)>0?unitCost(it):null;
  if(g.u==='slice'||g.u==='piece'){const n=it&&pc(it.size);if(n&&p!=null){c+=p/n*a;any=true}continue}
  const o=oz(a,g.u);t+=o;if(it){const z=sz(it.size);if(z&&p!=null){c+=p/z*o;any=true}al+=o*(num(it.abv)||0)/100}}return{cost:any?c:null,abv:t?al/(t*1.25)*100:null}}
@@ -323,15 +323,10 @@ const photoField=()=>`<div class="ph"><div id="pv">${tmp?`<img src="${tmp}" alt=
 const formBtns=fn=>`<div class="row"><button class="btn" onclick="${fn}()">Save</button><button class="btn g2" onclick="closeSheet()">Cancel</button></div>`;
 
 /* ---------- STOCK ---------- */
-const lblCode=i=>{
- const raw=String(i.style||i.name||'ITEM').trim();
- const firstWord=raw.split(/\s+/)[0]||raw;
- return firstWord.length<=12?firstWord:raw;
-};
 const stockThumb=i=>{
  if(i.photo)return`<img class="th" src="${i.photo}" alt="${esc(i.name)}" onclick="zoom(this.src)">`;
  const st=(!i.inStock||qtyOf(i)<=0)?'OUT':isLowStock(i)?'LOW':'IN STOCK';
- return`<div class="th th-lbl" role="img" aria-label="${esc(i.name)}: ${st.toLowerCase()}"><span class="th-cat">${esc((i.cat||'BAR').slice(0,10))}</span><span class="th-code" title="${esc(i.style||i.name||'ITEM')}">${esc(lblCode(i))}</span><span class="th-foot">${st}</span></div>`};
+ return`<div class="th th-lbl" role="img" aria-label="${esc(i.name)}: ${st.toLowerCase()}"><span class="th-cat">${esc((i.cat||'BAR').slice(0,8))}</span><span class="th-code">${esc((i.style||i.name||'ITEM').slice(0,12))}</span><span class="th-foot">${st}</span></div>`};
 const stockCard=i=>`<article class="card ${i.inStock?'':'out'}"><div class="top">${stockThumb(i)}<div class="mid"><h3>${esc(i.name)}</h3><p class="mut">${esc(i.brand)}</p><span class="tag">${esc(i.cat)}${i.style?` · ${esc(i.style)}`:''}</span>${!i.style&&STY_ST.includes(i.cat)?`<button class="tag addsty" onclick="stockForm('${i.id}')">+ Add style</button>`:''}</div></div>
 <div class="rowg">${gauge(num(i.abv),60,'ABV')}${i.cat==='Beer'?gauge(num(i.ibu),120,'IBU'):''}<div class="m cs"><b>${money(ppOf(i))}</b><br><span class="mut">${esc(i.size)}</span><br><span class="mut">Value ${money(itemValue(i))}</span></div></div>
 ${qtyFill(i)}
@@ -472,7 +467,9 @@ function vExp(){const u=used(),p=Math.min(u/5e6*100,100);return`<h2>Storage</h2>
 <h2>Spreadsheets</h2><div class="card btns"><button class="btn g2" onclick="expRec()">Export recipes (CSV)</button><button class="btn g2" onclick="expLog()">Export tasting log (CSV)</button><button class="btn g2" onclick="expStock()">Export stock &amp; history (CSV)</button></div>
 ${aiCard()}${cloudCard()}<h2>Reset</h2><div class="card" style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn s g2" onclick="resetAll()">Reset to sample data</button><button class="btn s dng" onclick="clearAll()">Reset all data to empty</button></div>`}
 function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
-const csv=rows=>'\ufeff'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+const csv=rows=>'﻿'+rows.map(r=>r.map(c=>{c=String(c??'');return /[",
+]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('
+');
 const r2=v=>v==null?'':(+v).toFixed(2),r1=v=>v==null?'':(+v).toFixed(1);
 const stamp=()=>new Date().toISOString().slice(0,10);
 function expJSON(){dl(`barstock-backup-${stamp()}.json`,JSON.stringify({app:'BarStock',appVersion:VER,exportDate:new Date().toISOString(),data:db},null,1),'application/json');toast('Backup exported')}
@@ -569,7 +566,8 @@ function saveCls(k){const c=CLS[k];db.recipes.push({id:uid(),name:c.name,cat:'Cl
 
 /* bulk paste & label photo */
 const catOf=c=>{c=norm(c);const m=CATS.find(x=>norm(x)===c);return m||(/bitter/.test(c)?'Bitters':/liqueur|liquer/.test(c)?'Liqueur':/liquor|whisk|bourbon|vodka|gin|rum|tequila|brandy|cognac/.test(c)?'Spirit':'Other')};
-function bulkAdd(){let n=0;$('#bk').value.split(/\r?\n/).map(l=>l.split(/\||\t/).map(x=>x.trim())).filter(a=>a.some(Boolean)).forEach(a=>{let o;
+function bulkAdd(){let n=0;$('#bk').value.split(/?
+/).map(l=>l.split(/\||	/).map(x=>x.trim())).filter(a=>a.some(Boolean)).forEach(a=>{let o;
  if(a.length>=5)o={name:a[0],brand:a[1],cat:catOf(a[2]),size:a[3],cost:a[4],style:a[5]||'',abv:a[6]||''};else if(a.length===4)o={name:a[0],brand:a[0],cat:catOf(a[1]),size:a[2],cost:a[3],style:'',abv:''};else return;
  if(!o.name)return;o.cost=String(o.cost).replace(/[^\d.]/g,'');o.abv=String(o.abv).replace(/[^\d.]/g,'');if(!STY_ST.includes(o.cat))o.style='';const it={id:uid(),inStock:true,ibu:'',photo:'',...o};db.stock.push(it);hist(it,'Added');n++});
  if(!n)return toast('No valid lines found');closeSheet();commit();toast(n+' item'+(n>1?'s':'')+' added')}
@@ -667,7 +665,10 @@ async function aiLabel(el){const f=el.files[0];if(!f)return;el.value='';const m=
  }catch(e){m.textContent=e.message||'Could not read that label.'}}
 
 async function aiText(){const q=$('#ai_q').value.trim(),m=$('#ocm');if(!q)return toast('Paste some label text');m.textContent='Reading label text with Gemini…';
- try{const o=await gem(GEMINI.LITE,[{text:LABEL_PROMPT+'\n\nLabel text:\n'+q}],{schema:ITEM_SCHEMA});
+ try{const o=await gem(GEMINI.LITE,[{text:LABEL_PROMPT+'
+
+Label text:
+'+q}],{schema:ITEM_SCHEMA});
   await handleScannedTpl(toTpl(o),'');
  }catch(e){m.textContent=e.message}}
 
@@ -766,7 +767,10 @@ function askSheet(){const hasKey=!!localStorage.getItem(GEMINI.KEY);openSheet(`<
 async function askGo(){const q=$('#ask_q').value.trim(),out=$('#ask_out');if(!q)return toast('Describe what you feel like drinking');out.innerHTML='<p class="mut">Thinking…</p>';
  const inv=db.stock.filter(i=>i.inStock).slice(0,120).map(i=>i.name+(i.brand?' ('+i.brand+')':'')+(i.style?' ['+i.style+']':'')+(flOf(i)<100?' '+flOf(i)+'% left':'')).join('; ')||'(nothing in stock)';
  const near=[...db.recipes,...CLS].map(r=>({n:r.name,m:r.ing.filter(g=>!have(g.n))})).filter(x=>x.m.length===1).slice(0,25).map(x=>x.n+' (missing '+(x.m[0].n||x.m[0].name).split('/')[0]+')').join('; ');
- try{const j=await gem(GEMINI.FLASH,[{text:`In stock: ${inv}\nBar staples counted as on hand: ${ST.on?'yes':'no'}\nAlmost makeable: ${near||'none'}\nRequest: ${q}`}],{schema:REC_SCHEMA,sys:ASK_SYS});
+ try{const j=await gem(GEMINI.FLASH,[{text:`In stock: ${inv}
+Bar staples counted as on hand: ${ST.on?'yes':'no'}
+Almost makeable: ${near||'none'}
+Request: ${q}`}],{schema:REC_SCHEMA,sys:ASK_SYS});
   AIR=j.recipes||[];out.innerHTML=(j.message?`<p class="small">${esc(j.message)}</p>`:'')+(AIR.length?`<div class="grid">${AIR.map((a,k)=>askCard(k)).join('')}</div>`:empty('No suggestions came back. Try rewording.'))}
  catch(e){out.innerHTML=`<p class="need">${esc(e.message)}</p>`}}
 

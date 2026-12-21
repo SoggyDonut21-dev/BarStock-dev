@@ -1,4 +1,4 @@
-const CACHE = 'barstock-v24';
+const CACHE = 'barstock-v25';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 // No automatic skipWaiting: a new version waits until the user taps "Update now"

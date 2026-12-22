@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BarStock — Getting Started & API Key Setup</title>
+  <style>
+    :root {
+      --bg-outer: #1a110b;
+      --bg-panel: #0e2c30;
+      --bg-card: #12363b;
+      --brass-light: #e7c980;
+      --brass-mid: #c69c4f;
+      --brass-dark: #856228;
+      --text-main: #f3ecda;
+      --text-muted: #b9c9c7;
+      --accent: #e7c980;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-outer);
+      background-image: radial-gradient(circle at top, #2c1d12 0%, #140c08 100%);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 14px 40px;
+      min-height: 100vh;
+    }
+
+    .frame {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--bg-panel);
+      border: 3px solid var(--brass-mid);
+      box-shadow:
+        0 0 0 1px var(--brass-dark),
+        0 16px 40px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 4px rgba(14, 44, 48, 0.9),
+        inset 0 0 0 5px rgba(231, 201, 128, 0.45);
+      border-radius: 6px;
+      padding: 28px 24px 32px;
+      position: relative;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid rgba(231, 201, 128, 0.35);
+    }
+
+    .plaque {
+      display: inline-block;
+      background: linear-gradient(180deg, #12363b 0%, #0b2427 100%);
+      border: 2px solid var(--brass-light);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      padding: 8px 26px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .plaque h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.65rem;
+      letter-spacing: 0.06em;
+      color: var(--brass-light);
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      margin-top: 4px;
+    }
+
+    .intro {
+      background: rgba(10, 30, 33, 0.65);
+      border-left: 3px solid var(--brass-mid);
+      padding: 14px 16px;
+      border-radius: 0 4px 4px 0;
+      margin-bottom: 24px;
+      font-size: 0.96rem;
+    }
+
+    .step {
+      background: var(--bg-card);
+      border: 1px solid rgba(231, 201, 128, 0.28);
+      border-radius: 5px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .step h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--brass-light);
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    ol, ul {
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: var(--brass-light);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    a:hover {
+      color: #fff3cf;
+    }
+
+    code {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(231, 201, 128, 0.25);
+      color: #f7e4b0;
+      padding: 1px 5px;
+      border-radius: 3px;
+      font-size: 0.88em;
+    }
+
+    .note {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border-left: 2px solid var(--brass-light);
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+
+    .safety {
+      background: rgba(34, 24, 14, 0.55);
+      border: 1px solid rgba(198, 156, 79, 0.45);
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-block;
+      background: linear-gradient(180deg, #d7b267 0%, #a97f34 100%);
+      color: #161009;
+      font-weight: 700;
+      text-decoration: none;
+      padding: 10px 22px;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      font-size: 0.92rem;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, #e7c980 0%, #b98f40 100%);
+      color: #161009;
+    }
+
+    @media (max-width: 520px) {
+      .frame {
+        padding: 20px 14px 24px;
+      }
+      .plaque h1 {
+        font-size: 1.4rem;
+      }
+      .step {
+        padding: 15px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="frame">
+    <header>
+      <div class="plaque">
+        <h1>BarStock</h1>
+      </div>
+      <div class="subtitle">First-Time Setup &amp; API Key Guide</div>
+    </header>
+
+    <div class="intro">
+      BarStock tracks your home bar inventory, estimates bottle levels, and suggests cocktails based on what you actually have on hand. To keep the app free and private, <strong>each user provides their own Google Gemini API key</strong>—your key stays saved locally on your device and is never shared with anyone else.
+    </div>
+
+    <section class="step">
+      <h2>Step 1: Get Your Free Gemini API Key</h2>
+      <ol>
+        <li>Go to <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a> and sign in with your Google account.</li>
+        <li>In the left menu (or dashboard), click <strong>Get API key</strong> / <strong>API Keys</strong>.</li>
+        <li>Click <strong>Create API key</strong> and choose a project (or let AI Studio create a new one for you).</li>
+        <li>Copy the generated key temporarily—treat it like a password.</li>
+      </ol>
+    </section>
+
+    <section class="step">
+      <h2>Step 2: Restrict Your API Key (Recommended)</h2>
+      <p style="margin-bottom: 10px; font-size: 0.95rem;">Locking down your key ensures it can <em>only</em> be used for the Gemini API and nothing else in your Google account:</p>
+      <ol>
+        <li>Still in <strong>Google AI Studio &rarr; API Keys</strong>, check the restriction status next to your new key.</li>
+        <li>If it says <strong>Unrestricted</strong>, click it and select <strong>Restrict to Gemini API only</strong> (this locks it to the Generative Language / Gemini API).</li>
+        <li><em>(Optional)</em> In <strong>Google Cloud Console &rarr; APIs &amp; Services &rarr; Credentials</strong>, verify that <strong>API restrictions</strong> only has <strong>Gemini API</strong> checked.</li>
+      </ol>
+      <div class="note">
+        <strong>Note on Application Restrictions:</strong> Leave <strong>Application restrictions</strong> set to <strong>None</strong>—because BarStock runs in your phone or desktop browser (where IP addresses change constantly), setting an IP restriction will block the app from connecting.
+      </div>
+    </section>
+
+    <section class="step">
+      <h2>Step 3: Add Your Key to BarStock</h2>
+      <ol>
+        <li>Open <strong>BarStock</strong> in your browser.</li>
+        <li>Go to <strong>Settings</strong> (or the API Key prompt in the app).</li>
+        <li>Paste your Gemini API key into the <strong>API Key</strong> field and save.</li>
+        <li>Your key is stored locally on your device (<code>localStorage</code>), so AI features work right away without asking again.</li>
+      </ol>
+    </section>
+
+    <section class="step">
+      <h2>Step 4: Install as an App on Your Phone (Optional)</h2>
+      <p style="margin-bottom: 10px; font-size: 0.95rem;">For the best mobile experience (full-screen view and quick access):</p>
+      <ul>
+        <li><strong>Android (Chrome):</strong> Tap the three-dot menu (<code>&vellip;</code>) &rarr; <strong>Add to Home screen</strong> / <strong>Install app</strong>.</li>
+        <li><strong>iPhone (Safari):</strong> Tap the <strong>Share</strong> icon &rarr; <strong>Add to Home Screen</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="step safety">
+      <h2>Quick Safety Tips</h2>
+      <ul>
+        <li><strong>Never share your API key publicly</strong>—don't paste it into screenshots, group chats, or public GitHub repos.</li>
+        <li><strong>Use one key per personal setup.</strong> If you ever think a key was exposed, go back to Google AI Studio and <strong>delete/revoke</strong> it, then generate a fresh one.</li>
+        <li><strong>No surprise bills:</strong> The standard Gemini API free tier is more than enough for personal home bar use, and you don't need to attach a billing account to get started.</li>
+      </ul>
+    </section>
+
+    <div class="back-link">
+      <a class="btn" href="./index.html">&larr; Back to BarStock</a>
+    </div>
+  </main>
+</body>
+</html>

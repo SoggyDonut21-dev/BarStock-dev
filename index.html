@@ -666,8 +666,7 @@ async function aiText(){const q=$('#ai_q').value.trim(),m=$('#ocm');if(!q)return
   await handleScannedTpl(toTpl(o),'');
  }catch(e){m.textContent=e.message}}
 
-function bulkSheet(){openSheet(`<h2>Label Photo</h2><p class="mut small" id="ocm">${localStorage.getItem(GEMINI.KEY)?'Take a photo of a bottle or can label with Gemini, or paste label text below.':'Add a Gemini API key in Data & Export to use Gemini label reading. Bulk paste always works.'}</p>
-<div class="ph"><label class="btn s">Take Label Photo<input type="file" accept="image/*" capture="environment" hidden onchange="aiLabel(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label></div><label class="f"><span>Or paste label text</span><textarea id="ai_q" rows="3" placeholder="Buffalo Trace Kentucky Straight Bourbon 750 ml 45% ABV"></textarea></label><div class="row"><button class="btn" onclick="aiText()">Read Text with Gemini</button></div>
+function bulkSheet(){openSheet(`<h2>Label Photo</h2><p class="mut small" id="ocm">${localStorage.getItem(GEMINI.KEY)?'Take a photo of a bottle or can label with Gemini, or paste label text below.':'Add a Gemini API key in Data & Export to use Gemini label reading. <a href="./setup-guide.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">Setup guide</a>. Bulk paste always works.'}</p><div class="ph"><label class="btn s">Take Label Photo<input type="file" accept="image/*" capture="environment" hidden onchange="aiLabel(this)"></label><label class="btn s g2">Gallery<input type="file" accept="image/*" hidden onchange="aiLabel(this)"></label></div><label class="f"><span>Or paste label text</span><textarea id="ai_q" rows="3" placeholder="Buffalo Trace Kentucky Straight Bourbon 750 ml 45% ABV"></textarea></label><div class="row"><button class="btn" onclick="aiText()">Read Text with Gemini</button></div>
 <h2>Bulk paste</h2><label class="f"><span>One item per line: Brand | Category | Size | Price, or Name | Brand | Category | Size | Price | Sub-Style | ABV. Tab-separated spreadsheet rows work too.</span><textarea id="bk" rows="5" class="m" spellcheck="false" placeholder="Buffalo Trace | Spirit | 750ml | 27.99"></textarea></label><div class="row"><button class="btn" onclick="bulkAdd()">Add items</button><button class="btn g2" onclick="closeSheet()">Close</button></div>`)}
 
 const aiCard=()=>`<h2>AI Assistant</h2><div class="card"><p class="mut small" style="margin:0 0 10px">Optional. Bring your own Google Gemini API key to read label photos and ask the AI Bartender. The key stays in this browser only. It is never synced to the cloud or included in backups. <a href="./setup-guide.html" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">First-time setup guide</a></p><label class="f"><span>Gemini API key</span><input id="g_key" type="password" autocomplete="off" spellcheck="false" placeholder="${localStorage.getItem(GEMINI.KEY)?'A key is saved on this device':'Paste your key'}"></label><div class="btns"><button class="btn" onclick="gSave()">Save key</button><button class="btn g2" onclick="gClear()">Remove key</button></div></div>`;function gSave(){const v=$('#g_key').value.trim();if(!v)return toast('Paste your Gemini API key first');localStorage.setItem(GEMINI.KEY,v);toast('Gemini key saved on this device');render()}
@@ -784,4 +783,28 @@ function go(t){tab=t;render();scrollTo(0,0)}
 render();
 if(localStorage.getItem(FLG))fbInit();
 addEventListener('load',swInit);
+(function(){
+  const ROOT='stock';
+  const openOverlay=()=>!!($('#sheet.show')||$('#lb.show')||$('#cfm'));
+  function closeTopOverlay(){
+    if($('#cfm')){const c=$('#cfm').querySelector('[data-v="0"]');if(c)c.click();return true}
+    if($('#lb.show')){$('#lb').classList.remove('show');return true}
+    if($('#sheet.show')){closeSheet();return true}
+    return false;
+  }
+  history.replaceState({tab:tab,overlay:openOverlay()},'',location.href);
+  const _openSheet=openSheet;
+  openSheet=function(h){_openSheet(h);history.pushState({tab:tab,overlay:true},'',location.href)};
+  const _go=go;
+  go=function(t){
+    if(t===ROOT)history.replaceState({tab:ROOT,overlay:false},'',location.href);
+    else if(t!==tab)history.pushState({tab:t,overlay:false},'',location.href);
+    _go(t);
+  };
+  addEventListener('popstate',function(e){
+    if(closeTopOverlay())return;
+    const curTab=(e.state&&e.state.tab)||tab;
+    if(curTab!==ROOT){tab=ROOT;render();scrollTo(0,0)}
+  });
+})();
 </script></body></html>
